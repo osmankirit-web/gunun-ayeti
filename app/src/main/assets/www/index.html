@@ -149,7 +149,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
     <p><b>Ayet metni:</b> Hafs rivayeti, Medine Mushafı.</p>
     <p><b>Meal:</b> Elmalılı Hamdi Yazır (sadeleştirilmiş).</p>
     <p><b>Hak Dini Kur’an Dili:</b> Elmalılı Hamdi Yazır, orijinal metin (Eser Neşriyat 1979 baskısının PDF’inden ayetlere ayrıldı; ayetlerin yaklaşık %81’i eşleşti).</p>
-    <p><b>Rûhu’l-Beyân (Türkçe):</b> İsmail Hakkı Bursevî, Kur’an Meali ve Tefsiri, Erkam Yayınları 2010 (23 cilt). Ayetlerin yaklaşık %87’si eşleşti. Yayın hakkı Erkam Yayınları’na aittir; bu uygulama yalnızca kişisel kullanım içindir.</p>
+    <p><b>Rûhu’l-Beyân (Türkçe):</b> İsmail Hakkı Bursevî, Kur’an Meali ve Tefsiri, Erkam Yayınları 2010 (23 cilt). Kitaptaki ayet numaralarına göre ayrıldı; 6235 ayette var. Yayın hakkı Erkam Yayınları’na aittir; bu uygulama yalnızca kişisel kullanım içindir.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
   </div>
@@ -244,7 +244,7 @@ async function fetchTef(src,s,a){
     try{const d=await local(`data/elmsade/${s}.json`);let e=d[a],from=null;if(e&&e.f){from=e.f;e=d[e.f]}if(e&&e.t)return{t:e.t,from,note:'Sadeleştirilmiş baskıdan'}}catch(e){}
     return null;
   }
-  if(src.own){const d=await src.get(s);if(src.fmt)return src.fmt(d,a);let e=d[a];if(!e)return null;let from=null;if(e.f){from=e.f;e=d[e.f]}return e&&e.t?{t:e.t,from}:null}
+  if(src.own){const d=await src.get(s);if(src.fmt)return src.fmt(d,a);let e=d[a];if(!e)return null;let from=null;if(e.f){from=e.f;e=d[e.f]}if(!e||!e.t)return null;if(e.g&&e.g.length>1)return{t:e.t,note:e.g[0]+'–'+e.g[e.g.length-1]+'. ayetler birlikte'};return{t:e.t,from}}
   for(let b=a;b>0&&b>=a-15;b--){ // gruplanmış ayetlerde önceki ayete bak
     try{const j=await getJSON(spa(`${src.slug}/${s}/${b}.json`));if(j&&j.text)return{t:j.text,from:b!==a?b:null}}catch(e){}
   }
