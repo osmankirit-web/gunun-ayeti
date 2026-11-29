@@ -125,11 +125,11 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 </section>
 
 <section id="v-ayarlar" class="hide">
-  <h2>Günlük bildirim</h2>
+  <div id="notifBox"><h2>Günlük bildirim</h2>
   <p class="lead">Her gün bu saatte günün ayetinin meali bildirim olarak gelir.</p>
   <label for="tm">Saat</label><input type="time" id="tm" value="07:00">
   <div class="acts"><button class="btn pri" id="tmBtn" type="button">Saati kaydet</button><button class="btn" id="tmTest" type="button">Deneme bildirimi</button></div>
-  <p class="note" id="tmMsg"></p>
+  <p class="note" id="tmMsg"></p></div>
   <h2>Nereden başlayalım?</h2>
   <p class="lead">Seçtiğin ayet bugünün ayeti olur; sonra sırayla devam eder. Ezberlediklerin atlanır.</p>
   <div class="row">
@@ -289,7 +289,7 @@ function initSettings(){
   $('setBtn').onclick=()=>{ST.cur={s:+$('sSel').value,a:+$('aSel').value};ST.done=false;ST.date=dayStr();save();
     $('setMsg').textContent='Bugünün ayeti: '+nm(ST.cur.s)+' '+ST.cur.a+'. Sonra sırayla devam edecek.'};
   if(ST.time)$('tm').value=ST.time;
-  if(!AND){$('tmMsg').textContent='Bildirimler yalnızca telefona kurulan uygulamada çalışır.';return}
+  if(!AND){$('notifBox').classList.add('hide');return}
   $('tmBtn').onclick=()=>{const [h,m]=$('tm').value.split(':').map(Number);ST.time=$('tm').value;save();try{AND.setReminder(h,m);$('tmMsg').textContent='Tamam, her gün '+ST.time+'’de bildirim gelecek.'}catch(e){$('tmMsg').textContent='Bildirim ayarlanamadı.'}};
   $('tmTest').onclick=()=>{try{AND.testNotif();$('tmMsg').textContent='Deneme bildirimi gönderildi.'}catch(e){}};
 }
