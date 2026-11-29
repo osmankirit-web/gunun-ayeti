@@ -34,6 +34,10 @@ nav a.on{color:#fff;border-color:var(--gold)}
 .ref small{color:var(--mute);font-weight:500;font-size:13px}
 .meal{font:400 clamp(21px,4.6vw,27px)/1.5 Literata,serif;margin:14px 0 6px;text-wrap:pretty}
 .src{font-size:13px;color:var(--mute)}
+.w{cursor:default}.w.k{cursor:pointer;border-bottom:2px dotted var(--gold)}.w.on{background:color-mix(in srgb,var(--gold) 25%,transparent);border-radius:6px}
+#wbox{position:fixed;left:8px;right:8px;bottom:8px;max-width:744px;margin:0 auto;background:var(--paper);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px -12px #0007;z-index:20;max-height:55vh;overflow:auto}
+#wbox .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#wbox .h b{font:700 24px Amiri,serif}#wbox .x{background:none;border:0;font-size:22px;color:var(--mute);min-width:44px;min-height:44px}
+#wbox p{margin:6px 0 0;white-space:pre-line}
 .arabic{font-family:"Amiri Quran",Amiri,serif;font-size:clamp(28px,7vw,38px);line-height:2.15;direction:rtl;text-align:right;margin:12px 0 10px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
 button{font:inherit;cursor:pointer}
 .link{background:none;border:0;color:var(--em);font-weight:600;padding:10px 0;min-height:44px}
@@ -84,6 +88,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 <p id="today">Her gün bir ayet ezberle</p>
 <nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
 </div></header>
+<div id="wbox" class="hide" role="dialog" aria-label="Kelime anlamı"><div class="h"><b id="wAr"></b><button class="x" id="wX" type="button" aria-label="Kapat">×</button></div><div class="src" id="wTl"></div><p id="wM"></p><div class="src">Kaynak: en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân</div></div>
 <main class="wrap">
 <section id="v-bugun">
   <div class="frame"><div class="frame-in">
@@ -213,7 +218,8 @@ function showAyah(s,a,isToday){
   $('ref').textContent=nm(s)+' Sûresi, '+a+'. ayet';
   const memd=ST.mem.find(x=>x.s===s&&x.a===a);
   $('refsub').textContent=isToday?(ST.rep[key(s,a)]?ST.rep[key(s,a)]+'. tekrar':'Bugünün ayeti'):(memd?'Ezberlendi · '+fmt(memd.d):'');
-  $('arabic').textContent=ar;$('meal').textContent=meal;
+  $('arabic').textContent=ar;$('meal').textContent=meal;$('wbox').classList.add('hide');
+  renderWords(s,a,ar);
   $('acts').classList.toggle('hide',!isToday);$('nextNow').classList.toggle('hide',!(isToday&&ST.done));
   $('backToday').classList.toggle('hide',isToday);
   $('msg').textContent=isToday&&ST.done?'Maşallah! Bu ayeti ezberlediklerine ekledim. Yarın yeni ayet gelecek.':'';
@@ -222,6 +228,9 @@ function showAyah(s,a,isToday){
 const TR=[
  {k:'elm',t:'Hak Dini Kur’an Dili',by:'Elmalılı Muhammed Hamdi Yazır, orijinal metin',get:(s)=>local(`data/elm/${s}.json`),own:true,noAr:'Bu tefsir aslen Türkçe yazılmıştır; Arapça metni yoktur.'},
  {k:'rbtr',t:'Rûhu’l-Beyân',by:'İsmail Hakkı Bursevî · Türkçe tercüme (Erkam Yayınları)',get:(s)=>local(`data/rbtr/${s}.json`),own:true,ar:{get:(s)=>local(`data/rb/${s}.json`),own:true}},
+ {k:'bil',t:'Kur’ân-ı Kerîm’in Türkçe Meâl-i Âlîsi ve Tefsiri',by:'Ömer Nasuhi Bilmen',get:(s)=>local(`data/bilmen/${s}.json`),own:true,opt:true,noAr:'',
+   fmt:(d,a)=>{const e=d[a];if(!e)return null;const iz=e.i||(e.if&&d[e.if]&&d[e.if].i)||'';const t=(e.m?'Meâl-i Âlî: '+e.m:'')+(iz?(e.m?'\n\n':'')+'İzah: '+iz:'');return t?{t,from:e.if||null}:null}},
+ {k:'tib',t:'Tıbyân Tefsiri',by:'Ahmed Davudoğlu’nun hazırladığı baskı',get:(s)=>local(`data/tibyan/${s}.json`),own:true,opt:true,noAr:''},
  {k:'muh',t:'Muhtasar Tefsir',by:'el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi',slug:'turkish-mokhtasar',ar:{slug:'ar-tafsir-al-mukhtasar'}}];
 const AR=[
  {k:'alu',t:'Rûhu’l-Meânî',by:'Âlûsî (Hanefî)',slug:'tafsir-al-alusi'},
@@ -229,7 +238,13 @@ const AR=[
  {k:'ebu',t:'İrşâdü’l-Akli’s-Selîm',by:'Ebüssuûd Efendi (Hanefî)',slug:'tafsir-abi-al-su-ood'},
  {k:'raz',t:'Tefsîr-i Kebîr',by:'Fahreddin er-Râzî',slug:'tafsir-al-razi'}];
 async function fetchTef(src,s,a){
-  if(src.own){const d=await src.get(s);let e=d[a];if(!e)return null;let from=null;if(e.f){from=e.f;e=d[e.f]}return e&&e.t?{t:e.t,from}:null}
+  if(src.k==='elm'){ // orijinal metin yoksa sadeleştirilmiş baskıdan
+    let r=null;try{const d=await src.get(s);let e=d[a],from=null;if(e&&e.f){from=e.f;e=d[e.f]}if(e&&e.t)r={t:e.t,from}}catch(e){}
+    if(r)return r;
+    try{const d=await local(`data/elmsade/${s}.json`);let e=d[a],from=null;if(e&&e.f){from=e.f;e=d[e.f]}if(e&&e.t)return{t:e.t,from,note:'Sadeleştirilmiş baskıdan'}}catch(e){}
+    return null;
+  }
+  if(src.own){const d=await src.get(s);if(src.fmt)return src.fmt(d,a);let e=d[a];if(!e)return null;let from=null;if(e.f){from=e.f;e=d[e.f]}return e&&e.t?{t:e.t,from}:null}
   for(let b=a;b>0&&b>=a-15;b--){ // gruplanmış ayetlerde önceki ayete bak
     try{const j=await getJSON(spa(`${src.slug}/${s}/${b}.json`));if(j&&j.text)return{t:j.text,from:b!==a?b:null}}catch(e){}
   }
@@ -249,12 +264,12 @@ function renderTefsir(s,a){
     const p=fetchTef(c,s,a).then(r=>{
       if(!shown||shown.s!==s||shown.a!==a)return;
       if(!r){if(c.tr){tEl.classList.remove('wait');tEl.textContent=c.k==='elm'?'Bu ayet için Elmalılı tefsiri eşleştirilemedi.':c.k==='rbtr'?'Bu ayet için Türkçe Rûhu’l-Beyân bölümü eşleştirilemedi; Arapça aslı aşağıda.':'Bu ayet için metin bulunamadı.'}else{tEl.textContent='Bu ayet için metin bulunamadı.'}return r}
-      if(r.from){const g=$('g-'+c.k);g.textContent=r.from+'. ayetle birlikte tefsir edilmiş';g.classList.remove('hide')}
+      if(r.from||r.note){const g=$('g-'+c.k);g.textContent=[r.note,r.from?r.from+'. ayetle birlikte tefsir edilmiş':''].filter(Boolean).join(' · ');g.classList.remove('hide')}
       if(c.tr){tEl.classList.remove('wait');const full=r.t,long=full.length>1400;tEl.textContent=long?full.slice(0,1400)+' …':full;
         if(long){const m=$('m-'+c.k);m.classList.remove('hide');m.onclick=()=>{const o=m.dataset.o==='1';tEl.textContent=o?full.slice(0,1400)+' …':full;m.dataset.o=o?'':'1';m.textContent=o?'Devamını oku':'Kısalt'}}}
       else tEl.textContent=r.t;
       return r;
-    }).catch(()=>{if(c.tr){tEl.classList.remove('wait');tEl.textContent='İnternet bağlantısı yok; tefsir yüklenemedi.'}else tEl.textContent='İnternet bağlantısı yok; tefsir yüklenemedi.'});
+    }).catch(()=>{if(c.opt){const cd=$('c-'+c.k);if(cd)cd.remove();return}if(c.tr){tEl.classList.remove('wait');tEl.textContent='İnternet bağlantısı yok; tefsir yüklenemedi.'}else tEl.textContent='İnternet bağlantısı yok; tefsir yüklenemedi.'});
     if(!c.tr){const b=$('b-'+c.k);b.onclick=()=>{const h=tEl.classList.toggle('hide');b.textContent=h?'Arapça metni göster':'Arapça metni gizle';if(!h&&!tEl.textContent)tEl.textContent='Yükleniyor…'}}
   }
 }
@@ -264,6 +279,24 @@ $('doneBtn').onclick=()=>{const {s,a}=ST.cur;if(!ST.mem.find(x=>x.s===s&&x.a===a
 $('againBtn').onclick=()=>{const {s,a}=ST.cur;const k=key(s,a);ST.mem=ST.mem.filter(x=>!(x.s===s&&x.a===a&&x.d===dayStr()));ST.done=false;ST.rep[k]=(ST.rep[k]||0)+1;save();showAyah(s,a,true);$('msg').textContent='Tamam, bu ayet yarın tekrar gelecek.'};
 $('nextNow').onclick=()=>{ST.cur=nextFree(ST.cur);ST.done=false;ST.date=dayStr();save();showAyah(ST.cur.s,ST.cur.a,true)};
 $('backToday').onclick=()=>showAyah(ST.cur.s,ST.cur.a,true);
+let KE=null;
+async function renderWords(s,a,ar){
+  let map={};
+  try{const d=await local(`data/kelime/${s}.json`);map=d[a]||{};if(!KE)KE=await local('data/kelime/entries.json')}catch(e){map={}}
+  if(!shown||shown.s!==s||shown.a!==a)return;
+  const box=$('arabic');box.textContent='';let w=0;
+  ar.split(' ').forEach((tok,i)=>{
+    if(i)box.appendChild(document.createTextNode(' '));
+    const isW=/[\u0621-\u064A]/.test(tok);if(isW)w++;
+    const sp=document.createElement('span');sp.textContent=tok;sp.className='w';
+    const id=isW?map[w]:undefined;
+    if(id!==undefined&&KE&&KE[id]){sp.classList.add('k');sp.tabIndex=0;sp.setAttribute('role','button');
+      const open=()=>{document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));sp.classList.add('on');
+        $('wAr').textContent=tok;$('wTl').textContent=KE[id].t;$('wM').textContent=KE[id].m;$('wbox').classList.remove('hide')};
+      sp.onclick=open;sp.onkeydown=e=>{if(e.key==='Enter')open()};sp.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches)open()}}
+    box.appendChild(sp)});
+}
+$('wX').onclick=()=>{$('wbox').classList.add('hide');document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'))};
 function prevAyah(s,a){if(a>1)return{s,a:a-1};return s>1?{s:s-1,a:Q.counts[s-2]}:{s:114,a:Q.counts[113]}}
 function goAyah(p){showAyah(p.s,p.a,p.s===ST.cur.s&&p.a===ST.cur.a);window.scrollTo(0,0)}
 $('prevA').onclick=()=>goAyah(prevAyah(shown.s,shown.a));
