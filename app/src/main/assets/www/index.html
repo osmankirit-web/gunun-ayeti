@@ -100,7 +100,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
   <button class="link hide" id="backToday" type="button">← Bugünün ayetine dön</button>
   <p class="note" id="msg"></p>
   <h2>Tefsirler</h2>
-  <p class="lead">Türkçe tefsirler açık gelir. Arapça tefsirlerin metni “Arapça metni göster” ile açılır. Tefsirler internetten yüklenir.</p>
+  <p class="lead">Türkçe tefsirler açık gelir. Arapça tefsirlerin metni “Arapça metni göster” ile açılır. Elmalılı ve Rûhu’l-Beyân uygulamanın içindedir; Âlûsî, Nesefî, Ebüssuûd, Râzî ve Muhtasar internetten yüklenir.</p>
   <div id="tefsir"></div>
 </section>
 
@@ -143,6 +143,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
     <p><b>Ayet metni:</b> Hafs rivayeti, Medine Mushafı.</p>
     <p><b>Meal:</b> Elmalılı Hamdi Yazır (sadeleştirilmiş).</p>
     <p><b>Hak Dini Kur’an Dili:</b> Elmalılı Hamdi Yazır, orijinal metin (Eser Neşriyat 1979 baskısının PDF’inden ayetlere ayrıldı; ayetlerin yaklaşık %81’i eşleşti).</p>
+    <p><b>Rûhu’l-Beyân (Türkçe):</b> İsmail Hakkı Bursevî, Kur’an Meali ve Tefsiri, Erkam Yayınları 2010 (23 cilt). Ayetlerin yaklaşık %87’si eşleşti. Yayın hakkı Erkam Yayınları’na aittir; bu uygulama yalnızca kişisel kullanım içindir.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
   </div>
@@ -153,7 +154,6 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AND=window.Android||null;
-const REPO='osmankirit-web/gunun-ayeti';
 const SPA='spa5k/tafsir_api';
 let Q=null,ST=null,shown=null;
 const dayStr=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -175,7 +175,11 @@ async function getJSON(paths){ // paths: list of urls to try in order
   }
   throw new Error('yok');
 }
-const own=p=>[`https://cdn.jsdelivr.net/gh/${REPO}@main/${p}`,`https://raw.githubusercontent.com/${REPO}/main/${p}`];
+function local(p){ // uygulamanın içindeki veri
+  if(cache[p])return Promise.resolve(cache[p]);
+  if(AND&&AND.readAsset){try{const t=AND.readAsset('www/'+p);if(t){cache[p]=JSON.parse(t);return Promise.resolve(cache[p])}}catch(e){}}
+  return fetch(p).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(cache[p]=j));
+}
 const spa=p=>[`https://cdn.jsdelivr.net/gh/${SPA}@main/tafsir/${p}`,`https://raw.githubusercontent.com/${SPA}/main/tafsir/${p}`];
 
 /* ---- durum ---- */
@@ -212,11 +216,12 @@ function showAyah(s,a,isToday){
   renderTefsir(s,a);
 }
 const TR=[
- {k:'elm',t:'Hak Dini Kur’an Dili',by:'Elmalılı Muhammed Hamdi Yazır, orijinal metin',get:(s)=>getJSON(own(`data/elm/${s}.json`)),own:true},
+ {k:'elm',t:'Hak Dini Kur’an Dili',by:'Elmalılı Muhammed Hamdi Yazır, orijinal metin',get:(s)=>local(`data/elm/${s}.json`),own:true},
+ {k:'rbtr',t:'Rûhu’l-Beyân',by:'İsmail Hakkı Bursevî · Türkçe tercüme (Erkam Yayınları)',get:(s)=>local(`data/rbtr/${s}.json`),own:true},
  {k:'muh',t:'Muhtasar Tefsir',by:'el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi',slug:'turkish-mokhtasar'}];
 const AR=[
  {k:'alu',t:'Rûhu’l-Meânî',by:'Âlûsî (Hanefî)',slug:'tafsir-al-alusi'},
- {k:'rb',t:'Rûhu’l-Beyân',by:'İsmail Hakkı Bursevî (Hanefî)',get:(s)=>getJSON(own(`data/rb/${s}.json`)),own:true},
+ {k:'rb',t:'Rûhu’l-Beyân (Arapça aslı)',by:'İsmail Hakkı Bursevî (Hanefî)',get:(s)=>local(`data/rb/${s}.json`),own:true},
  {k:'nas',t:'Medârikü’t-Tenzîl',by:'Nesefî (Hanefî)',slug:'tafsir-al-nasafi'},
  {k:'ebu',t:'İrşâdü’l-Akli’s-Selîm',by:'Ebüssuûd Efendi (Hanefî)',slug:'tafsir-abi-al-su-ood'},
  {k:'raz',t:'Tefsîr-i Kebîr',by:'Fahreddin er-Râzî',slug:'tafsir-al-razi'}];
@@ -236,7 +241,7 @@ function renderTefsir(s,a){
     const tEl=$('t-'+c.k);
     const p=fetchTef(c,s,a).then(r=>{
       if(!shown||shown.s!==s||shown.a!==a)return;
-      if(!r){if(c.tr){tEl.classList.remove('wait');tEl.textContent=c.k==='elm'?'Bu ayet için Elmalılı tefsiri eşleştirilemedi.':'Bu ayet için metin bulunamadı.'}else{tEl.textContent='Bu ayet için metin bulunamadı.'}return r}
+      if(!r){if(c.tr){tEl.classList.remove('wait');tEl.textContent=c.k==='elm'?'Bu ayet için Elmalılı tefsiri eşleştirilemedi.':c.k==='rbtr'?'Bu ayet için Türkçe Rûhu’l-Beyân bölümü eşleştirilemedi; Arapça aslı aşağıda.':'Bu ayet için metin bulunamadı.'}else{tEl.textContent='Bu ayet için metin bulunamadı.'}return r}
       if(r.from){const g=$('g-'+c.k);g.textContent=r.from+'. ayetle birlikte tefsir edilmiş';g.classList.remove('hide')}
       if(c.tr){tEl.classList.remove('wait');const full=r.t,long=full.length>1400;tEl.textContent=long?full.slice(0,1400)+' …':full;
         if(long){const m=$('m-'+c.k);m.classList.remove('hide');m.onclick=()=>{const o=m.dataset.o==='1';tEl.textContent=o?full.slice(0,1400)+' …':full;m.dataset.o=o?'':'1';m.textContent=o?'Devamını oku':'Kısalt'}}}
