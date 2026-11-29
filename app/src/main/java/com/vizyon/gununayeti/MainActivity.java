@@ -11,11 +11,54 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
+    static final String REMOTE = "https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/";
+    static final String BASE = "file:///android_asset/www/";
     private WebView web;
+
+    static String readAll(InputStream in) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[65536];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    // İçeriği internetten al; olmazsa son indirileni, o da yoksa uygulamadakini aç.
+    private void loadContent() {
+        final File cache = new File(getFilesDir(), "index.html");
+        new Thread(() -> {
+            String html = null;
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(REMOTE + "index.html?t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(6000);
+                c.setReadTimeout(10000);
+                c.setUseCaches(false);
+                if (c.getResponseCode() == 200) {
+                    try (InputStream in = c.getInputStream()) { html = readAll(in); }
+                    if (html.contains("<html")) {
+                        try (FileOutputStream f = new FileOutputStream(cache)) { f.write(html.getBytes(StandardCharsets.UTF_8)); }
+                    } else html = null;
+                }
+            } catch (Exception ignored) { }
+            if (html == null && cache.exists()) {
+                try (InputStream in = new FileInputStream(cache)) { html = readAll(in); } catch (Exception ignored) { }
+            }
+            final String page = html;
+            runOnUiThread(() -> {
+                if (page != null) web.loadDataWithBaseURL(BASE, page, "text/html", "utf-8", null);
+                else web.loadUrl(BASE + "index.html");
+            });
+        }).start();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +73,7 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
-        web.loadUrl("file:///android_asset/www/index.html");
+        loadContent();
         if (Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
@@ -46,11 +89,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String readAsset(String path) {
             try (InputStream in = getAssets().open(path)) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buf = new byte[65536];
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                return new String(out.toByteArray(), StandardCharsets.UTF_8);
+                return readAll(in);
             } catch (Exception e) {
                 return "";
             }

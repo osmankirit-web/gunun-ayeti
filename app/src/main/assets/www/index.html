@@ -101,7 +101,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
   <button class="link hide" id="backToday" type="button">← Bugünün ayetine dön</button>
   <p class="note" id="msg"></p>
   <h2>Tefsirler</h2>
-  <p class="lead">Türkçe tefsirler açık gelir. Arapça tefsirlerin metni “Arapça metni göster” ile açılır. Elmalılı ve Rûhu’l-Beyân uygulamanın içindedir; Âlûsî, Nesefî, Ebüssuûd, Râzî ve Muhtasar internetten yüklenir.</p>
+  <p class="lead">Türkçe tefsirler açık gelir. Arapça tefsirlerin metni “Arapça metni göster” ile açılır. İçerik internetten güncel olarak yüklenir; internet yoksa Elmalılı ve Rûhu’l-Beyân uygulamanın içinden açılır.</p>
   <div id="tefsir"></div>
 </section>
 
@@ -164,10 +164,14 @@ const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString('tr-TR',{day:'n
 $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
 /* ---- veri ---- */
-function loadQuran(){
-  if(AND&&AND.readAsset){try{return Promise.resolve(JSON.parse(AND.readAsset('www/quran.json')))}catch(e){}}
-  return fetch('quran.json').then(r=>r.json());
+const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
+const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
+async function getData(p){ // önce internetten (güncel), olmazsa uygulamanın içinden
+  try{const r=await fetch(REMOTE+p+'?v='+VER);if(r.ok)return await r.json()}catch(e){}
+  if(AND&&AND.readAsset){try{const t=AND.readAsset('www/'+p);if(t)return JSON.parse(t)}catch(e){}}
+  const r=await fetch(p);if(!r.ok)throw 0;return r.json();
 }
+function loadQuran(){return getData('quran.json')}
 const cache={};
 async function getJSON(paths){ // paths: list of urls to try in order
   for(const u of paths){
@@ -176,10 +180,9 @@ async function getJSON(paths){ // paths: list of urls to try in order
   }
   throw new Error('yok');
 }
-function local(p){ // uygulamanın içindeki veri
-  if(cache[p])return Promise.resolve(cache[p]);
-  if(AND&&AND.readAsset){try{const t=AND.readAsset('www/'+p);if(t){cache[p]=JSON.parse(t);return Promise.resolve(cache[p])}}catch(e){}}
-  return fetch(p).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(cache[p]=j));
+function local(p){
+  if(!cache[p])cache[p]=getData(p).catch(e=>{delete cache[p];throw e});
+  return cache[p];
 }
 const spa=p=>[`https://cdn.jsdelivr.net/gh/${SPA}@main/tafsir/${p}`,`https://raw.githubusercontent.com/${SPA}/main/tafsir/${p}`];
 
