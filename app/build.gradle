@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.vizyon.gununayeti'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.vizyon.gununayeti'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName "1." + (System.getenv('VERSION_CODE') ?: '1')
+    }
+    signingConfigs {
+        sabit {
+            storeFile file('gunun-ayeti.keystore')
+            storePassword 'gunun-ayeti'
+            keyAlias 'gunun-ayeti'
+            keyPassword 'gunun-ayeti'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.sabit }
+        debug { signingConfig signingConfigs.sabit }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

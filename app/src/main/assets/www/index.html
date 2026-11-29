@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Günün Ayeti</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, saygılı, az renk, bol hava — her sabah açılan bir mushaf sayfası
+   IDEA: mushaf sayfası; ayet bir tezhip çerçevesi içinde, altında tefsir hâşiyeleri
+   PICTURE: tezhipli ayet kartı (meal büyük, Arapçası bir dokunuşla)
+   COLOUR and TYPE: koyu zümrüt + altın tezhip + beyaz kâğıt; Literata (meal), Amiri Quran (ayet), Figtree (arayüz)
+   LAYOUT: tek sütun, telefon öncelikli; üstte sekme çubuğu, ayet kartı, iki büyük düğme, tefsir kartları */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#0d1715);--paper:light-dark(#ffffff,#13211e);--ink:light-dark(#18231f,#e9efe9);
+--mute:light-dark(#5c6a64,#9fb0a8);--em:light-dark(#0e5a4c,#5cc2a6);--emd:light-dark(#0a3f36,#0a3f36);
+--gold:light-dark(#a87b22,#d8b05a);--line:light-dark(#e4e0d4,#25362f);--soft:light-dark(#eef4f0,#172a25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
+header{background:var(--emd);color:#f3efe2;padding:18px 16px 0}
+header .in{max-width:760px;margin:0 auto}
+header h1{margin:0;font:700 22px/1.2 Literata,serif;letter-spacing:.2px}
+header p{margin:2px 0 12px;color:#cfe3da;font-size:14px}
+nav{display:flex;gap:4px}
+nav a{flex:1;text-align:center;color:#cfe3da;text-decoration:none;padding:12px 6px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a.on{color:#fff;border-color:var(--gold)}
+.frame{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 10px 30px -18px #0a3f3666}
+.frame-in{border:2px solid var(--gold);border-radius:13px;padding:22px 20px 20px;position:relative;background:
+ radial-gradient(circle at 0 0,color-mix(in srgb,var(--gold) 14%,transparent) 0 46px,transparent 47px),
+ radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--gold) 14%,transparent) 0 46px,transparent 47px)}
+.ref{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--em);font-weight:700}
+.ref small{color:var(--mute);font-weight:500;font-size:13px}
+.meal{font:400 clamp(21px,4.6vw,27px)/1.5 Literata,serif;margin:14px 0 6px;text-wrap:pretty}
+.src{font-size:13px;color:var(--mute)}
+.arabic{font-family:"Amiri Quran",Amiri,serif;font-size:clamp(28px,7vw,38px);line-height:2.15;direction:rtl;text-align:right;margin:12px 0 10px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+button{font:inherit;cursor:pointer}
+.link{background:none;border:0;color:var(--em);font-weight:600;padding:10px 0;min-height:44px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
+.btn{min-height:54px;border-radius:14px;border:1.5px solid var(--em);background:var(--paper);color:var(--em);font-weight:700;font-size:16px;padding:10px 12px}
+.btn.pri{background:var(--em);color:#fff}
+.btn:focus-visible,.link:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
+.note:empty{display:none}
+h2{font:700 21px/1.25 Literata,serif;margin:34px 0 4px}
+.lead{color:var(--mute);font-size:14px;margin:0 0 12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card h3{margin:0;font:600 17px/1.3 Literata,serif}
+.card .by{font-size:13px;color:var(--gold);font-weight:600;margin:2px 0 10px}
+.card p{margin:0 0 8px;white-space:pre-line}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--em);margin-bottom:8px}
+.ar-t{direction:rtl;text-align:right;font:19px/2 Amiri,serif;white-space:pre-line;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line);max-height:60vh;overflow:auto}
+.wait{color:var(--mute);font-style:italic}
+.fq{border-left:3px solid var(--gold);padding:4px 0 4px 12px;margin:10px 0}
+.fq b{display:block}
+.fq span{font-size:13px;color:var(--mute)}
+.warn{font-size:13px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.list li button{background:none;border:0;color:inherit;text-align:left;padding:0;flex:1;min-height:44px}
+.list b{font-family:Literata,serif}
+.list small{color:var(--mute);display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.big{font:700 44px/1 Literata,serif;color:var(--em)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:14px;font-weight:600;display:block;margin:10px 0 4px}
+select{width:100%;font:16px Figtree,sans-serif;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 10px}
+.hide{display:none!important}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+@media(max-width:420px){.acts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.frame{animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
+
+input[type=search],input[type=time]{width:100%;font:16px Figtree,sans-serif;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 12px}
+nav a{font-size:14px;padding:12px 2px}
+.hit{padding:12px 4px;border-bottom:1px solid var(--line)}
+.hit button{background:none;border:0;color:inherit;text-align:left;padding:0;width:100%;min-height:44px;font:inherit}
+.hit b{color:var(--em);font-family:Literata,serif}
+mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Günün Ayeti</h1>
+<p id="today">Her gün bir ayet ezberle</p>
+<nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
+</div></header>
+<main class="wrap">
+<section id="v-bugun">
+  <div class="frame"><div class="frame-in">
+    <div class="ref"><span id="ref">Yükleniyor…</span><small id="refsub"></small></div>
+    <div id="arabic" class="arabic" lang="ar"></div>
+    <p class="meal" id="meal"></p>
+    <div class="src">Meal: Elmalılı Hamdi Yazır (sadeleştirilmiş)</div>
+  </div></div>
+  <div class="acts" id="acts">
+    <button class="btn pri" id="doneBtn" type="button">Ezberledim</button>
+    <button class="btn" id="againBtn" type="button">Yarın tekrar gelsin</button>
+  </div>
+  <button class="link hide" id="nextNow" type="button">Beklemeden sonraki ayete geç →</button>
+  <button class="link hide" id="backToday" type="button">← Bugünün ayetine dön</button>
+  <p class="note" id="msg"></p>
+  <h2>Tefsirler</h2>
+  <p class="lead">Türkçe tefsirler açık gelir. Arapça tefsirlerin metni “Arapça metni göster” ile açılır. Tefsirler internetten yüklenir.</p>
+  <div id="tefsir"></div>
+</section>
+
+<section id="v-arastirma" class="hide">
+  <h2>Ayet aç</h2>
+  <div class="row">
+    <div><label for="rS">Sûre</label><select id="rS"></select></div>
+    <div><label for="rA">Ayet</label><select id="rA"></select></div>
+  </div>
+  <div class="acts"><button class="btn pri" id="rGo" type="button">Ayeti aç</button></div>
+  <h2>Mealde ara</h2>
+  <label for="q">Kelime veya ifade</label>
+  <input type="search" id="q" placeholder="ör. sabır, namaz, ana baba">
+  <p class="lead" id="qInfo"></p>
+  <div id="hits"></div>
+</section>
+
+<section id="v-ezberlerim" class="hide">
+  <h2>Ezberlediklerim</h2>
+  <div class="card" style="display:flex;gap:16px;align-items:center"><span class="big" id="cnt">0</span><span>ayet ezberlendi<br><small class="src" id="cntsub"></small></span></div>
+  <ul class="list" id="memList"></ul>
+</section>
+
+<section id="v-ayarlar" class="hide">
+  <h2>Günlük bildirim</h2>
+  <p class="lead">Her gün bu saatte günün ayetinin meali bildirim olarak gelir.</p>
+  <label for="tm">Saat</label><input type="time" id="tm" value="07:00">
+  <div class="acts"><button class="btn pri" id="tmBtn" type="button">Saati kaydet</button><button class="btn" id="tmTest" type="button">Deneme bildirimi</button></div>
+  <p class="note" id="tmMsg"></p>
+  <h2>Nereden başlayalım?</h2>
+  <p class="lead">Seçtiğin ayet bugünün ayeti olur; sonra sırayla devam eder. Ezberlediklerin atlanır.</p>
+  <div class="row">
+    <div><label for="sSel">Sûre</label><select id="sSel"></select></div>
+    <div><label for="aSel">Ayet</label><select id="aSel"></select></div>
+  </div>
+  <div class="acts"><button class="btn pri" id="setBtn" type="button">Buradan başla</button></div>
+  <p class="note" id="setMsg"></p>
+  <h2>Kaynaklar</h2>
+  <div class="card">
+    <p><b>Ayet metni:</b> Hafs rivayeti, Medine Mushafı.</p>
+    <p><b>Meal:</b> Elmalılı Hamdi Yazır (sadeleştirilmiş).</p>
+    <p><b>Hak Dini Kur’an Dili:</b> Elmalılı Hamdi Yazır, orijinal metin (Eser Neşriyat 1979 baskısının PDF’inden ayetlere ayrıldı; ayetlerin yaklaşık %81’i eşleşti).</p>
+    <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
+    <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
+  </div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AND=window.Android||null;
+const REPO='osmankirit-web/gunun-ayeti';
+const SPA='spa5k/tafsir_api';
+let Q=null,ST=null,shown=null;
+const dayStr=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const key=(s,a)=>s+'-'+a;
+const nm=s=>Q.names[s-1];
+const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
+$('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ---- veri ---- */
+function loadQuran(){
+  if(AND&&AND.readAsset){try{return Promise.resolve(JSON.parse(AND.readAsset('www/quran.json')))}catch(e){}}
+  return fetch('quran.json').then(r=>r.json());
+}
+const cache={};
+async function getJSON(paths){ // paths: list of urls to try in order
+  for(const u of paths){
+    if(cache[u])return cache[u];
+    try{const r=await fetch(u);if(r.ok){const j=await r.json();cache[u]=j;return j}}catch(e){}
+  }
+  throw new Error('yok');
+}
+const own=p=>[`https://cdn.jsdelivr.net/gh/${REPO}@main/${p}`,`https://raw.githubusercontent.com/${REPO}/main/${p}`];
+const spa=p=>[`https://cdn.jsdelivr.net/gh/${SPA}@main/tafsir/${p}`,`https://raw.githubusercontent.com/${SPA}/main/tafsir/${p}`];
+
+/* ---- durum ---- */
+function load(){try{return JSON.parse(localStorage.getItem('gunun-ayeti')||'null')}catch(e){return null}}
+function save(){try{localStorage.setItem('gunun-ayeti',JSON.stringify(ST))}catch(e){}pushNotif()}
+function nextAyah(s,a){if(a<Q.counts[s-1])return{s,a:a+1};return s<114?{s:s+1,a:1}:{s:1,a:1}}
+function nextFree(p){const m=new Set(ST.mem.map(x=>key(x.s,x.a)));let q=nextAyah(p.s,p.a),i=0;while(m.has(key(q.s,q.a))&&i++<6300)q=nextAyah(q.s,q.a);return q}
+function pushNotif(){
+  if(!AND||!AND.setNotif)return;
+  const c=ST.cur,n=nextFree(ST.cur);
+  const t=(p)=>({title:`Günün ayeti · ${nm(p.s)} ${p.a}`,body:Q.q[p.s-1][p.a-1][1]});
+  try{AND.setNotif(JSON.stringify({date:ST.date,done:ST.done,cur:t(c),next:t(n)}))}catch(e){}
+}
+
+/* ---- görünümler ---- */
+const VIEWS=['bugun','arastirma','ezberlerim','ayarlar'];
+function show(v){for(const n of VIEWS){$('v-'+n).classList.toggle('hide',n!==v);$('n-'+n).classList.toggle('on',n===v)}window.scrollTo(0,0)}
+function route(){const h=(location.hash||'#bugun').slice(1);const v=VIEWS.includes(h)?h:'bugun';show(v);
+  if(v==='ezberlerim')renderMem();if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
+addEventListener('hashchange',route);
+document.querySelectorAll('nav a').forEach(l=>l.addEventListener('click',()=>setTimeout(route,0)));
+function openAyah(s,a){history.replaceState(null,'','#bugun');show('bugun');showAyah(s,a,false)}
+
+function showAyah(s,a,isToday){
+  shown={s,a,today:isToday};
+  const [ar,meal]=Q.q[s-1][a-1];
+  $('ref').textContent=nm(s)+' Sûresi, '+a+'. ayet';
+  const memd=ST.mem.find(x=>x.s===s&&x.a===a);
+  $('refsub').textContent=isToday?(ST.rep[key(s,a)]?ST.rep[key(s,a)]+'. tekrar':'Bugünün ayeti'):(memd?'Ezberlendi · '+fmt(memd.d):'');
+  $('arabic').textContent=ar;$('meal').textContent=meal;
+  $('acts').classList.toggle('hide',!isToday);$('nextNow').classList.toggle('hide',!(isToday&&ST.done));
+  $('backToday').classList.toggle('hide',isToday);
+  $('msg').textContent=isToday&&ST.done?'Maşallah! Bu ayeti ezberlediklerine ekledim. Yarın yeni ayet gelecek.':'';
+  renderTefsir(s,a);
+}
+const TR=[
+ {k:'elm',t:'Hak Dini Kur’an Dili',by:'Elmalılı Muhammed Hamdi Yazır, orijinal metin',get:(s)=>getJSON(own(`data/elm/${s}.json`)),own:true},
+ {k:'muh',t:'Muhtasar Tefsir',by:'el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi',slug:'turkish-mokhtasar'}];
+const AR=[
+ {k:'alu',t:'Rûhu’l-Meânî',by:'Âlûsî (Hanefî)',slug:'tafsir-al-alusi'},
+ {k:'rb',t:'Rûhu’l-Beyân',by:'İsmail Hakkı Bursevî (Hanefî)',get:(s)=>getJSON(own(`data/rb/${s}.json`)),own:true},
+ {k:'nas',t:'Medârikü’t-Tenzîl',by:'Nesefî (Hanefî)',slug:'tafsir-al-nasafi'},
+ {k:'ebu',t:'İrşâdü’l-Akli’s-Selîm',by:'Ebüssuûd Efendi (Hanefî)',slug:'tafsir-abi-al-su-ood'},
+ {k:'raz',t:'Tefsîr-i Kebîr',by:'Fahreddin er-Râzî',slug:'tafsir-al-razi'}];
+async function fetchTef(src,s,a){
+  if(src.own){const d=await src.get(s);let e=d[a];if(!e)return null;let from=null;if(e.f){from=e.f;e=d[e.f]}return e&&e.t?{t:e.t,from}:null}
+  for(let b=a;b>0&&b>=a-15;b--){ // gruplanmış ayetlerde önceki ayete bak
+    try{const j=await getJSON(spa(`${src.slug}/${s}/${b}.json`));if(j&&j.text)return{t:j.text,from:b!==a?b:null}}catch(e){}
+  }
+  return null;
+}
+function renderTefsir(s,a){
+  const all=[...TR.map(x=>({...x,tr:true})),...AR];
+  $('tefsir').innerHTML=all.map(c=>`<div class="card" id="c-${c.k}"><h3>${c.t}</h3><div class="by">${c.by}</div><span class="tag hide" id="g-${c.k}"></span>`+
+    (c.tr?`<p id="t-${c.k}" class="wait">Yükleniyor…</p><button class="link hide" type="button" id="m-${c.k}">Devamını oku</button>`
+         :`<button class="link" type="button" id="b-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="t-${c.k}" lang="ar"></div>`)+`</div>`).join('');
+  for(const c of all){
+    const tEl=$('t-'+c.k);
+    const p=fetchTef(c,s,a).then(r=>{
+      if(!shown||shown.s!==s||shown.a!==a)return;
+      if(!r){if(c.tr){tEl.classList.remove('wait');tEl.textContent=c.k==='elm'?'Bu ayet için Elmalılı tefsiri eşleştirilemedi.':'Bu ayet için metin bulunamadı.'}else{tEl.textContent='Bu ayet için metin bulunamadı.'}return r}
+      if(r.from){const g=$('g-'+c.k);g.textContent=r.from+'. ayetle birlikte tefsir edilmiş';g.classList.remove('hide')}
+      if(c.tr){tEl.classList.remove('wait');const full=r.t,long=full.length>1400;tEl.textContent=long?full.slice(0,1400)+' …':full;
+        if(long){const m=$('m-'+c.k);m.classList.remove('hide');m.onclick=()=>{const o=m.dataset.o==='1';tEl.textContent=o?full.slice(0,1400)+' …':full;m.dataset.o=o?'':'1';m.textContent=o?'Devamını oku':'Kısalt'}}}
+      else tEl.textContent=r.t;
+      return r;
+    }).catch(()=>{if(c.tr){tEl.classList.remove('wait');tEl.textContent='İnternet bağlantısı yok; tefsir yüklenemedi.'}else tEl.textContent='İnternet bağlantısı yok; tefsir yüklenemedi.'});
+    if(!c.tr){const b=$('b-'+c.k);b.onclick=()=>{const h=tEl.classList.toggle('hide');b.textContent=h?'Arapça metni göster':'Arapça metni gizle';if(!h&&!tEl.textContent)tEl.textContent='Yükleniyor…'}}
+  }
+}
+
+/* ---- düğmeler ---- */
+$('doneBtn').onclick=()=>{const {s,a}=ST.cur;if(!ST.mem.find(x=>x.s===s&&x.a===a))ST.mem.push({s,a,d:dayStr()});ST.done=true;save();showAyah(s,a,true)};
+$('againBtn').onclick=()=>{const {s,a}=ST.cur;const k=key(s,a);ST.mem=ST.mem.filter(x=>!(x.s===s&&x.a===a&&x.d===dayStr()));ST.done=false;ST.rep[k]=(ST.rep[k]||0)+1;save();showAyah(s,a,true);$('msg').textContent='Tamam, bu ayet yarın tekrar gelecek.'};
+$('nextNow').onclick=()=>{ST.cur=nextFree(ST.cur);ST.done=false;ST.date=dayStr();save();showAyah(ST.cur.s,ST.cur.a,true)};
+$('backToday').onclick=()=>showAyah(ST.cur.s,ST.cur.a,true);
+
+function renderMem(){
+  const m=[...ST.mem].sort((x,y)=>x.s-y.s||x.a-y.a);
+  $('cnt').textContent=m.length;$('cntsub').textContent=m.length?('İlk: '+fmt([...ST.mem].sort((x,y)=>x.d<y.d?-1:1)[0].d)):'';
+  if(!m.length){$('memList').innerHTML='<li class="empty">Henüz ezberlenen ayet yok.</li>';return}
+  $('memList').innerHTML=m.map((x,i)=>`<li><button type="button" data-i="${i}"><b>${esc(nm(x.s))} ${x.a}</b><small>${esc(Q.q[x.s-1][x.a-1][1])}</small></button><span class="src">${esc(fmt(x.d))}</span></li>`).join('');
+  $('memList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=m[+b.dataset.i];openAyah(x.s,x.a)});
+}
+
+function fillPair(sId,aId,s0,a0){
+  $(sId).innerHTML=Q.names.map((n,i)=>`<option value="${i+1}">${i+1}. ${esc(n)}</option>`).join('');
+  const fa=()=>{const n=Q.counts[$(sId).value-1];$(aId).innerHTML=Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('')};
+  $(sId).onchange=fa;$(sId).value=s0;fa();$(aId).value=a0;
+}
+
+/* ---- arama ---- */
+const norm=t=>t.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'`]/g,'');
+let IDX=null,timer=null;
+$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,250)});
+function search(){
+  const raw=$('q').value.trim();if(raw.length<2){$('hits').innerHTML='';$('qInfo').textContent='';return}
+  if(!IDX){IDX=[];Q.q.forEach((sur,si)=>sur.forEach((x,ai)=>IDX.push([si+1,ai+1,norm(x[1])])))}
+  const w=norm(raw);const res=IDX.filter(x=>x[2].includes(w));
+  $('qInfo').textContent=res.length?`${res.length} ayette geçiyor${res.length>100?' (ilk 100 gösteriliyor)':''}.`:'Bulunamadı.';
+  $('hits').innerHTML=res.slice(0,100).map(([s,a])=>{const m=Q.q[s-1][a-1][1];const i=norm(m).indexOf(w);
+    const h=i>=0?esc(m.slice(0,i))+'<mark>'+esc(m.slice(i,i+raw.length))+'</mark>'+esc(m.slice(i+raw.length)):esc(m);
+    return `<div class="hit"><button type="button" data-s="${s}" data-a="${a}"><b>${esc(nm(s))} ${a}</b><br>${h}</button></div>`}).join('');
+  $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>openAyah(+b.dataset.s,+b.dataset.a));
+}
+
+/* ---- ayarlar ---- */
+function initSettings(){
+  fillPair('sSel','aSel',ST.cur.s,ST.cur.a);fillPair('rS','rA',1,1);
+  $('rGo').onclick=()=>openAyah(+$('rS').value,+$('rA').value);
+  $('setBtn').onclick=()=>{ST.cur={s:+$('sSel').value,a:+$('aSel').value};ST.done=false;ST.date=dayStr();save();
+    $('setMsg').textContent='Bugünün ayeti: '+nm(ST.cur.s)+' '+ST.cur.a+'. Sonra sırayla devam edecek.'};
+  if(ST.time)$('tm').value=ST.time;
+  if(!AND){$('tmMsg').textContent='Bildirimler yalnızca telefona kurulan uygulamada çalışır.';return}
+  $('tmBtn').onclick=()=>{const [h,m]=$('tm').value.split(':').map(Number);ST.time=$('tm').value;save();try{AND.setReminder(h,m);$('tmMsg').textContent='Tamam, her gün '+ST.time+'’de bildirim gelecek.'}catch(e){$('tmMsg').textContent='Bildirim ayarlanamadı.'}};
+  $('tmTest').onclick=()=>{try{AND.testNotif();$('tmMsg').textContent='Deneme bildirimi gönderildi.'}catch(e){}};
+}
+
+/* ---- başlat ---- */
+(async()=>{
+  Q=await loadQuran();
+  ST=Object.assign({cur:{s:1,a:1},date:dayStr(),done:false,mem:[],rep:{},time:'07:00'},load()||{});
+  if(ST.date!==dayStr()){if(ST.done)ST.cur=nextFree(ST.cur);ST.done=false;ST.date=dayStr()}
+  save();
+  if(AND&&AND.setReminder&&!localStorage.getItem('rem-set')){try{const [h,m]=ST.time.split(':').map(Number);AND.setReminder(h,m);localStorage.setItem('rem-set','1')}catch(e){}}
+  initSettings();route();showAyah(ST.cur.s,ST.cur.a,true);if(location.hash&&location.hash!=='#bugun')route();
+})();
+}
+</script>
+</body>
+</html>
