@@ -100,7 +100,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
   <button class="link hide" id="backToday" type="button">← Bugünün ayetine dön</button>
   <p class="note" id="msg"></p>
   <h2>Tefsirler</h2>
-  <p class="lead">Tefsirler Türkçe gelir; Arapça tefsirlerin orijinali “Arapça metni göster” ile açılır. Arapça tefsirlerin Türkçe özetleri yapay zekâ ile hazırlandı, birebir tercüme değildir. Tefsirler internetten yüklenir.</p>
+  <p class="lead">Türkçe tefsirler açık gelir. Arapça tefsirlerin metni “Arapça metni göster” ile açılır. Tefsirler internetten yüklenir.</p>
   <div id="tefsir"></div>
 </section>
 
@@ -231,11 +231,7 @@ function renderTefsir(s,a){
   const all=[...TR.map(x=>({...x,tr:true})),...AR];
   $('tefsir').innerHTML=all.map(c=>`<div class="card" id="c-${c.k}"><h3>${c.t}</h3><div class="by">${c.by}</div><span class="tag hide" id="g-${c.k}"></span>`+
     (c.tr?`<p id="t-${c.k}" class="wait">Yükleniyor…</p><button class="link hide" type="button" id="m-${c.k}">Devamını oku</button>`
-         :`<span class="tag">Türkçe özet · yapay zekâ</span><p id="o-${c.k}" class="wait">Yükleniyor…</p><button class="link" type="button" id="b-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="t-${c.k}" lang="ar"></div>`)+`</div>`).join('');
-  getJSON(own(`data/tr/${s}.json`)).catch(()=>({})).then(d=>{
-    if(!shown||shown.s!==s||shown.a!==a)return;const e=(d&&d[a])||{};
-    for(const c of AR){const o=$('o-'+c.k);if(!o)continue;o.classList.remove('wait');
-      o.textContent=e[c.k]||'Bu ayetin Türkçe özeti henüz hazırlanmadı; Arapça metni aşağıdan açabilirsin.'}});
+         :`<button class="link" type="button" id="b-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="t-${c.k}" lang="ar"></div>`)+`</div>`).join('');
   for(const c of all){
     const tEl=$('t-'+c.k);
     const p=fetchTef(c,s,a).then(r=>{
