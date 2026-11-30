@@ -34,6 +34,7 @@ nav a.on{color:#fff;border-color:var(--gold)}
 .ref small{color:var(--mute);font-weight:500;font-size:13px}
 .meal{font:400 clamp(21px,4.6vw,27px)/1.5 Literata,serif;margin:14px 0 6px;text-wrap:pretty}
 .src{font-size:13px;color:var(--mute)}
+.wlist{margin:6px 0 2px;font-size:14px;color:var(--mute)}.wlist button{font:inherit;font-size:14px;margin:3px 4px 0 0;padding:4px 10px;min-height:32px;border:1px dashed var(--gold);border-radius:999px;background:none;color:var(--ink);cursor:pointer}
 .w{cursor:default}.w.k{cursor:pointer;border-bottom:2px dotted var(--gold)}.w.on{background:color-mix(in srgb,var(--gold) 25%,transparent);border-radius:6px}
 #wbox{position:fixed;left:8px;right:8px;bottom:8px;max-width:744px;margin:0 auto;background:var(--paper);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px -12px #0007;z-index:20;max-height:55vh;overflow:auto}
 #wbox .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#wbox .h b{font:700 24px Amiri,serif}#wbox .x{background:none;border:0;font-size:22px;color:var(--mute);min-width:44px;min-height:44px}
@@ -94,6 +95,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
   <div class="frame"><div class="frame-in">
     <div class="ref"><span id="ref">Yükleniyor…</span><small id="refsub"></small></div>
     <div id="arabic" class="arabic" lang="ar"></div>
+    <div id="wlist" class="wlist hide"></div>
     <p class="meal" id="meal"></p>
     <div class="src">Meal: Elmalılı Hamdi Yazır (sadeleştirilmiş)</div>
   </div></div>
@@ -148,8 +150,13 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
   <div class="card">
     <p><b>Ayet metni:</b> Hafs rivayeti, Medine Mushafı.</p>
     <p><b>Meal:</b> Elmalılı Hamdi Yazır (sadeleştirilmiş).</p>
-    <p><b>Hak Dini Kur’an Dili:</b> Elmalılı Hamdi Yazır, orijinal metin (Eser Neşriyat 1979 baskısının PDF’inden ayetlere ayrıldı; ayetlerin yaklaşık %81’i eşleşti).</p>
-    <p><b>Rûhu’l-Beyân (Türkçe):</b> İsmail Hakkı Bursevî, Kur’an Meali ve Tefsiri, Erkam Yayınları 2010 (23 cilt). Kitaptaki ayet numaralarına göre ayrıldı; 6235 ayette var. Yayın hakkı Erkam Yayınları’na aittir; bu uygulama yalnızca kişisel kullanım içindir.</p>
+    <p><b>Hak Dini Kur’an Dili:</b> Elmalılı Hamdi Yazır, orijinal metin (Eser Neşriyat 1979 baskısının PDF’inden ayetlere ayrıldı; ayetlerin yaklaşık %81’i eşleşti). Eşleşmeyen ayetlerde sadeleştirilmiş baskı gösterilir.</p>
+    <p><b>Rûhu’l-Beyân (Türkçe):</b> İsmail Hakkı Bursevî, Kur’an Meali ve Tefsiri, Erkam Yayınları 2010 (23 cilt). Kitaptaki ayet numaralarına göre ayrıldı; 6235 ayette var. Kitap ayetleri bölüm bölüm açıkladığı için bazı ayetler birlikte gösterilir.</p>
+    <p><b>Meâl-i Âlî ve Tefsiri:</b> Ömer Nasuhi Bilmen (8 cilt). Meal 6234, izah 6217 ayette var.</p>
+    <p><b>Tıbyân Tefsiri:</b> Ahmed Davudoğlu’nun hazırladığı baskı (4 cilt). Yaklaşık 5830 ayette var; PDF’te eksik olan sayfaların ayetleri boştur.</p>
+    <p><b>Gurâbzâde Tefsiri:</b> Zübedü Âsâri’l-Mevâhib ve’l-Envâr, Gurâbzâde Ahmed Efendi; hazırlayan Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu. Dipnotlar ve yazma varak numaraları alınmadı.</p>
+    <p><b>Kelime anlamları:</b> en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân (Elîf Efendi; Türkiye Yazma Eserler Kurumu). Sözlükteki her madde, dipnotunda gösterilen ayete bağlandı; altı noktalı kelimeye dokununca açıklaması açılır. Sözlük yalnızca açıklama gerektiren kelimeleri ele alır (yaklaşık 2300 ayet). Açıklamalardaki Arapça kelimeler PDF’ten bozuk çıktığı için [Arapça] olarak gösterilir.</p>
+    <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
   </div>
@@ -229,8 +236,10 @@ const TR=[
  {k:'elm',t:'Hak Dini Kur’an Dili',by:'Elmalılı Muhammed Hamdi Yazır, orijinal metin',get:(s)=>local(`data/elm/${s}.json`),own:true,noAr:'Bu tefsir aslen Türkçe yazılmıştır; Arapça metni yoktur.'},
  {k:'rbtr',t:'Rûhu’l-Beyân',by:'İsmail Hakkı Bursevî · Türkçe tercüme (Erkam Yayınları)',get:(s)=>local(`data/rbtr/${s}.json`),own:true,ar:{get:(s)=>local(`data/rb/${s}.json`),own:true}},
  {k:'bil',t:'Kur’ân-ı Kerîm’in Türkçe Meâl-i Âlîsi ve Tefsiri',by:'Ömer Nasuhi Bilmen',get:(s)=>local(`data/bilmen/${s}.json`),own:true,opt:true,noAr:'',
-   fmt:(d,a)=>{const e=d[a];if(!e)return null;const iz=e.i||(e.if&&d[e.if]&&d[e.if].i)||'';const t=(e.m?'Meâl-i Âlî: '+e.m:'')+(iz?(e.m?'\n\n':'')+'İzah: '+iz:'');return t?{t,from:e.if||null}:null}},
+   fmt:(d,a)=>{const e=d[a];if(!e)return null;const lab=g=>g&&g.length>1?' ('+g[0]+'–'+g[g.length-1]+'. ayetler birlikte)':'';
+     const t=(e.m?'Meâl-i Âlî'+lab(e.mg)+': '+e.m:'')+(e.i?(e.m?'\n\n':'')+'İzah'+lab(e.ig)+': '+e.i:'');return t?{t}:null}},
  {k:'tib',t:'Tıbyân Tefsiri',by:'Ahmed Davudoğlu’nun hazırladığı baskı',get:(s)=>local(`data/tibyan/${s}.json`),own:true,opt:true,noAr:''},
+ {k:'gur',t:'Zübedü Âsâri’l-Mevâhib ve’l-Envâr (Gurâbzâde Tefsiri)',by:'Gurâbzâde Ahmed Efendi · Hazırlayan: Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu',get:(s)=>local(`data/gur/${s}.json`),own:true,opt:true,noAr:'Eserdeki Arapça âyet parçaları PDF’ten bozuk çıktığı için gösterilmiyor; yalnızca Türkçe metin var.'},
  {k:'muh',t:'Muhtasar Tefsir',by:'el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi',slug:'turkish-mokhtasar',ar:{slug:'ar-tafsir-al-mukhtasar'}}];
 const AR=[
  {k:'alu',t:'Rûhu’l-Meânî',by:'Âlûsî (Hanefî)',slug:'tafsir-al-alusi'},
@@ -280,21 +289,26 @@ $('againBtn').onclick=()=>{const {s,a}=ST.cur;const k=key(s,a);ST.mem=ST.mem.fil
 $('nextNow').onclick=()=>{ST.cur=nextFree(ST.cur);ST.done=false;ST.date=dayStr();save();showAyah(ST.cur.s,ST.cur.a,true)};
 $('backToday').onclick=()=>showAyah(ST.cur.s,ST.cur.a,true);
 let KE=null;
+function openW(ar,id,sp){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));if(sp)sp.classList.add('on');
+  $('wAr').textContent=ar;$('wTl').textContent=KE[id].t;$('wM').textContent=KE[id].m;$('wbox').classList.remove('hide')}
 async function renderWords(s,a,ar){
-  let map={};
+  let map={};const wl=$('wlist');wl.textContent='';wl.classList.add('hide');
   try{const d=await local(`data/kelime/${s}.json`);map=d[a]||{};if(!KE)KE=await local('data/kelime/entries.json')}catch(e){map={}}
-  if(!shown||shown.s!==s||shown.a!==a)return;
+  if(!shown||shown.s!==s||shown.a!==a||!KE)return;
   const box=$('arabic');box.textContent='';let w=0;
   ar.split(' ').forEach((tok,i)=>{
     if(i)box.appendChild(document.createTextNode(' '));
     const isW=/[\u0621-\u064A]/.test(tok);if(isW)w++;
     const sp=document.createElement('span');sp.textContent=tok;sp.className='w';
     const id=isW?map[w]:undefined;
-    if(id!==undefined&&KE&&KE[id]){sp.classList.add('k');sp.tabIndex=0;sp.setAttribute('role','button');
-      const open=()=>{document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));sp.classList.add('on');
-        $('wAr').textContent=tok;$('wTl').textContent=KE[id].t;$('wM').textContent=KE[id].m;$('wbox').classList.remove('hide')};
-      sp.onclick=open;sp.onkeydown=e=>{if(e.key==='Enter')open()};sp.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches)open()}}
+    if(id!==undefined&&KE[id]){sp.classList.add('k');sp.tabIndex=0;sp.setAttribute('role','button');
+      const open=()=>openW(tok,id,sp);
+      sp.onclick=open;sp.onkeydown=e=>{if(e.key==='Enter')open()}}
     box.appendChild(sp)});
+  const extra=(map._||[]).filter(id=>KE[id]);
+  if(extra.length){wl.appendChild(document.createTextNode('Bu ayetteki diğer kelime açıklamaları: '));
+    extra.forEach(id=>{const b=document.createElement('button');b.type='button';b.textContent=KE[id].t;b.onclick=()=>openW('',id,null);wl.appendChild(b)});
+    wl.classList.remove('hide')}
 }
 $('wX').onclick=()=>{$('wbox').classList.add('hide');document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'))};
 function prevAyah(s,a){if(a>1)return{s,a:a-1};return s>1?{s:s-1,a:Q.counts[s-2]}:{s:114,a:Q.counts[113]}}

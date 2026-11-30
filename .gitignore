@@ -2,7 +2,3 @@ app/build/
 .gradle/
 build/
 *.apk
-app/src/main/assets/www/data/bilmen/
-app/src/main/assets/www/data/tibyan/
-app/src/main/assets/www/data/kelime/
-app/src/main/assets/www/data/elmsade/
