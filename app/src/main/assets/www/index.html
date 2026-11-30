@@ -192,6 +192,14 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
+const PAGE_V='20261130-3';
+async function selfUpdate(){
+  if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
+  try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){const h=await r.text();const m=h.match(/const PAGE_V='([^']+)'/);
+      if(m&&m[1]!==PAGE_V&&h.includes('<html')){document.open();document.write(h);document.close();return}}}catch(e){}
+  selfUpdate.busy=0}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')selfUpdate()});
 async function getData(p){ // önce internetten (güncel), olmazsa uygulamanın içinden
   try{const r=await fetch(REMOTE+p+'?v='+VER);if(r.ok)return await r.json()}catch(e){}
   if(AND&&AND.readAsset){try{const t=AND.readAsset('www/'+p);if(t)return JSON.parse(t)}catch(e){}}

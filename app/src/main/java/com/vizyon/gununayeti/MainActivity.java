@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
 
     // İçeriği internetten al; olmazsa son indirileni, o da yoksa uygulamadakini aç.
     private void loadContent() {
+        lastLoad = System.currentTimeMillis();
         final File cache = new File(getFilesDir(), "index.html");
         new Thread(() -> {
             String html = null;
@@ -58,6 +59,14 @@ public class MainActivity extends Activity {
                 else web.loadUrl(BASE + "index.html");
             });
         }).start();
+    }
+
+    private long lastLoad = 0;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null && System.currentTimeMillis() - lastLoad > 5 * 60 * 1000) loadContent();
     }
 
     @Override
