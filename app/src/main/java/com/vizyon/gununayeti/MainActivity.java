@@ -116,6 +116,22 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void copy(String text) {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Günün Ayeti", text));
+        }
+
+        @JavascriptInterface
+        public void share(String text) {
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            i.setType("text/plain");
+            i.putExtra(android.content.Intent.EXTRA_TEXT, text);
+            android.content.Intent c = android.content.Intent.createChooser(i, "Paylaş");
+            c.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(c);
+        }
+
+        @JavascriptInterface
         public void testNotif() {
             Reminder.show(MainActivity.this);
         }

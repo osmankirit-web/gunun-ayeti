@@ -35,6 +35,10 @@ nav a.on{color:#fff;border-color:var(--gold)}
 .meal{font:400 clamp(21px,4.6vw,27px)/1.5 Literata,serif;margin:14px 0 6px;text-wrap:pretty}
 .src{font-size:13px;color:var(--mute)}
 .wlist{margin:6px 0 2px;font-size:14px;color:var(--mute)}.wlist button{font:inherit;font-size:14px;margin:3px 4px 0 0;padding:4px 10px;min-height:32px;border:1px dashed var(--gold);border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.cpy{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.cpy button,.cbtn{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--em);background:var(--paper);color:var(--em);font-weight:600;cursor:pointer}
+.cbtn{min-height:34px;font-size:13px;margin:6px 8px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:50}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fx button{font:inherit;font-size:15px;min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--paper);cursor:pointer}.fx button.on{background:var(--em);color:#fff}
 .w{cursor:default}.w.k{cursor:pointer;border-bottom:2px dotted var(--gold)}.w.on{background:color-mix(in srgb,var(--gold) 25%,transparent);border-radius:6px}
 #wbox{position:fixed;left:8px;right:8px;bottom:8px;max-width:744px;margin:0 auto;background:var(--paper);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px -12px #0007;z-index:20;max-height:55vh;overflow:auto}
 #wbox .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#wbox .h b{font:700 24px Amiri,serif}#wbox .x{background:none;border:0;font-size:22px;color:var(--mute);min-width:44px;min-height:44px}
@@ -101,6 +105,12 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
     <div class="src">Meal: Elmalılı Hamdi Yazır (sadeleştirilmiş)</div>
     <p class="meal" id="meal2"></p>
     <div class="src" id="meal2src">Meal: Ömer Nasuhi Bilmen, Meâl-i Âlî</div>
+    <div class="cpy">
+      <button type="button" id="cpAr">Arapçayı kopyala</button>
+      <button type="button" id="shAr">Arapçayı paylaş</button>
+      <button type="button" id="cpAll">Hepsini kopyala</button>
+      <button type="button" id="shAll">Hepsini paylaş</button>
+    </div>
   </div></div>
   <div class="row" style="margin-top:12px"><button class="btn" id="prevA" type="button">← Önceki ayet</button><button class="btn" id="nextA" type="button">Sonraki ayet →</button></div>
   <div class="acts" id="acts">
@@ -132,8 +142,11 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 <section id="v-lugat" class="hide">
   <h2>Kur’ân Lügati</h2>
   <p class="lead">en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân · Hasîrîzâde Elîf Efendi</p>
-  <label for="lq">Kelime ara (Arapça ya da okunuşu)</label>
-  <input type="search" id="lq" placeholder="ör. ebb, تَسْفِكُونَ, ḫayṭ">
+  <label for="lq">Kelime ara (Arapça ya da düz Türkçe harflerle okunuşu)</label>
+  <input type="search" id="lq" placeholder="ör. hayt, ebb, تسفكون">
+  <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:6px"><input type="checkbox" id="lm"> Açıklamaların içinde de ara</label>
+  <p class="lead" style="margin:10px 0 0">Fihrist — harfe dokun, o harfle başlayan kelimeler listelensin:</p>
+  <div class="fx" id="lfx"></div>
   <p class="lead" id="lInfo"></p>
   <div id="lhits"></div>
 </section>
@@ -192,7 +205,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261130-3';
+const PAGE_V='20261201-1';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -241,23 +254,33 @@ addEventListener('hashchange',route);
 document.querySelectorAll('nav a').forEach(l=>l.addEventListener('click',()=>setTimeout(route,0)));
 const LN=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f\u02be\u02bf\u2019\u2018'ʿʾ’\-\s]/g,'').replace(/ı/g,'i').toLowerCase();
 const LA=t=>String(t).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/\s/g,'');
+const ART=/^(el|en|eş|es|er|et|ed|ez|eẕ|eẓ|eṣ|eḍ|eṭ|es̱)-/;
+const LK=t=>LN(String(t).replace(ART,''));
 async function initLugat(){
   if(initLugat.done)return;initLugat.done=true;
   $('lInfo').textContent='Yükleniyor…';
   try{if(!KE)KE=await local('data/kelime/entries.json')}catch(e){$('lInfo').textContent='Lügat yüklenemedi; internet bağlantısını kontrol et.';initLugat.done=false;return}
-  const idx=KE.map((e,i)=>({i,t:LN(e.t),a:LA(e.ar||'')}));
-  const draw=()=>{
-    const q=$('lq').value.trim();const box=$('lhits');box.textContent='';
-    let res;if(!q){res=idx.slice(0,40)}else{const isA=/[\u0600-\u06FF]/.test(q);const k=isA?LA(q):LN(q);res=idx.filter(x=>isA?x.a.includes(k):x.t.includes(k)).slice(0,80)}
-    $('lInfo').textContent=q?(res.length?res.length+(res.length===80?'+':'')+' madde':'Bu kelime lügatte bulunamadı.'):'Toplam '+KE.length+' madde. Aramak için yukarıya yaz.';
+  const idx=KE.map((e,i)=>({i,t:LN(e.t),k:LK(e.t),a:LA(e.ar||''),m:LN(e.m)}));
+  idx.sort((x,y)=>x.k.localeCompare(y.k));
+  const letters=[...new Set(idx.map(x=>x.k[0]).filter(Boolean))];
+  const fx=$('lfx');fx.textContent='';let cur=null;
+  function openE(e,body){if(body.dataset.f)return;body.dataset.f=1;const p=document.createElement('p');p.style.whiteSpace='pre-line';rich(p,e.m);body.appendChild(p);
+    if(e.r&&e.r.length){const r=document.createElement('div');r.className='row';for(const [s,a] of e.r){const g=document.createElement('button');g.type='button';g.className='btn';g.textContent=nm(s)+' '+a;g.onclick=()=>openAyah(s,a);r.appendChild(g)}body.appendChild(r)}}
+  function list(res){const box=$('lhits');box.textContent='';
     for(const x of res){const e=KE[x.i];const d=document.createElement('div');d.className='hit';
       const b=document.createElement('button');b.type='button';b.innerHTML='<b></b> <span class="ar" dir="rtl" lang="ar"></span>';b.querySelector('b').textContent=e.t;b.querySelector('.ar').textContent=e.ar||'';
       const body=document.createElement('div');body.className='hide';
-      b.onclick=()=>{const h=body.classList.toggle('hide');if(!h&&!body.dataset.f){body.dataset.f=1;const p=document.createElement('p');p.style.whiteSpace='pre-line';rich(p,e.m);body.appendChild(p);
-        if(e.r&&e.r.length){const r=document.createElement('div');r.className='row';for(const [s,a] of e.r){const g=document.createElement('button');g.type='button';g.className='btn';g.textContent=nm(s)+' '+a;g.onclick=()=>openAyah(s,a);r.appendChild(g)}body.appendChild(r)}}};
-      d.appendChild(b);d.appendChild(body);box.appendChild(d)}
-  };
-  let tm;$('lq').oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};draw();
+      b.onclick=()=>{const h=body.classList.toggle('hide');if(!h)openE(e,body)};
+      d.appendChild(b);d.appendChild(body);box.appendChild(d)}}
+  for(const L of letters){const b=document.createElement('button');b.type='button';b.textContent=L.toUpperCase();b.onclick=()=>{cur=L;$('lq').value='';fx.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));const r=idx.filter(x=>x.k[0]===L);$('lInfo').textContent=L.toUpperCase()+' harfi: '+r.length+' madde';list(r)};fx.appendChild(b)}
+  const draw=()=>{
+    const q=$('lq').value.trim();
+    if(!q){if(!cur)fx.firstChild&&fx.firstChild.click();return}
+    fx.querySelectorAll('button').forEach(z=>z.classList.remove('on'));cur=null;
+    const isA=/[\u0600-\u06FF]/.test(q);const k=isA?LA(q):LN(q);const inM=$('lm').checked;
+    const res=idx.filter(x=>isA?x.a.includes(k):(x.t.includes(k)||x.k.startsWith(k)||(inM&&x.m.includes(k)))).slice(0,150);
+    $('lInfo').textContent=res.length?res.length+(res.length===150?'+':'')+' madde':'Bu kelime lügatte bulunamadı.';list(res)};
+  let tm;$('lq').oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};$('lm').onchange=draw;draw();
 }
 function openAyah(s,a){history.replaceState(null,'','#bugun');show('bugun');showAyah(s,a,false)}
 
@@ -303,7 +326,24 @@ async function fetchTef(src,s,a){
   }
   return null;
 }
-function renderTefsir(s,a){
+let TEFS={};
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),1800)}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Kopyalandı':'Kopyalanamadı')}
+function doCopy(t){if(window.Android&&Android.copy){try{Android.copy(t);toast('Kopyalandı');return}catch(e){}}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>toast('Kopyalandı')).catch(()=>fallbackCopy(t))}else fallbackCopy(t)}
+function doShare(t){if(window.Android&&Android.share){try{Android.share(t);return}catch(e){}}
+  if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{doCopy(t);toast('Paylaşma bu cihazda yok; metin kopyalandı')}}
+function ayahHead(){return shown?nm(shown.s)+' Sûresi, '+shown.a+'. ayet':''}
+function arText(){return shown?Q.q[shown.s-1][shown.a-1][0]:''}
+function allText(){if(!shown)return'';const out=[ayahHead(),'',arText(),'',$('meal').textContent+' (Elmalılı)'];
+  if($('meal2').textContent)out.push('',$('meal2').textContent+' (Bilmen)');
+  for(const c of [...TR,...AR]){const r=TEFS[c.k];if(r)out.push('','— '+c.t+' ('+c.by+') —',r)}
+  return out.join('\n')}
+$('cpAr').onclick=()=>doCopy(arText()+'\n'+ayahHead());
+$('shAr').onclick=()=>doShare(arText()+'\n'+ayahHead());
+$('cpAll').onclick=()=>doCopy(allText());
+$('shAll').onclick=()=>doShare(allText());
+function renderTefsir(s,a){TEFS={};
   const all=[...TR.map(x=>({...x,tr:true})),...AR];
   $('tefsir').innerHTML=all.map(c=>`<div class="card" id="c-${c.k}"><h3>${c.t}</h3><div class="by">${c.by}</div><span class="tag hide" id="g-${c.k}"></span>`+
     (c.tr?`<p id="t-${c.k}" class="wait">Yükleniyor…</p><button class="link hide" type="button" id="m-${c.k}">Devamını oku</button>`+
@@ -318,6 +358,7 @@ function renderTefsir(s,a){
       if(!shown||shown.s!==s||shown.a!==a)return;
       if(!r){if(c.tr){tEl.classList.remove('wait');tEl.textContent=c.k==='elm'?'Bu ayet için Elmalılı tefsiri eşleştirilemedi.':c.k==='rbtr'?'Bu ayet için Türkçe Rûhu’l-Beyân bölümü eşleştirilemedi; Arapça aslı aşağıda.':'Bu ayet için metin bulunamadı.'}else{tEl.textContent='Bu ayet için metin bulunamadı.'}return r}
       if(r.from||r.note){const g=$('g-'+c.k);g.textContent=[r.note,r.from?r.from+'. ayetle birlikte tefsir edilmiş':''].filter(Boolean).join(' · ');g.classList.remove('hide')}
+      TEFS[c.k]=r.t;{const cd=$('c-'+c.k);if(cd&&!cd.querySelector('.cbtn')){const b1=document.createElement('button');b1.type='button';b1.className='cbtn';b1.textContent='Kopyala';b1.onclick=()=>doCopy(c.t+' ('+c.by+') — '+ayahHead()+'\n\n'+r.t);const b2=document.createElement('button');b2.type='button';b2.className='cbtn';b2.textContent='Paylaş';b2.onclick=()=>doShare(c.t+' ('+c.by+') — '+ayahHead()+'\n\n'+r.t);cd.appendChild(b1);cd.appendChild(b2)}}
       if(c.tr){tEl.classList.remove('wait');const full=r.t,long=full.length>1400;rich(tEl,long?full.slice(0,1400)+' …':full);
         if(long){const m=$('m-'+c.k);m.classList.remove('hide');m.onclick=()=>{const o=m.dataset.o==='1';rich(tEl,o?full.slice(0,1400)+' …':full);m.dataset.o=o?'':'1';m.textContent=o?'Devamını oku':'Kısalt'}}}
       else tEl.textContent=r.t;
