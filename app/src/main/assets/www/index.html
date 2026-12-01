@@ -34,15 +34,11 @@ nav a.on{color:#fff;border-color:var(--gold)}
 .ref small{color:var(--mute);font-weight:500;font-size:13px}
 .meal{font:400 clamp(21px,4.6vw,27px)/1.5 Literata,serif;margin:14px 0 6px;text-wrap:pretty}
 .src{font-size:13px;color:var(--mute)}
-.wlist{margin:6px 0 2px;font-size:14px;color:var(--mute)}.wlist button{font:inherit;font-size:14px;margin:3px 4px 0 0;padding:4px 10px;min-height:32px;border:1px dashed var(--gold);border-radius:999px;background:none;color:var(--ink);cursor:pointer}
 .cpy{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.cpy button,.cbtn{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--em);background:var(--paper);color:var(--em);font-weight:600;cursor:pointer}
 .cbtn{min-height:34px;font-size:13px;margin:6px 8px 0 0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:50}
 .fx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fx button{font:inherit;font-size:15px;min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--paper);cursor:pointer}.fx button.on{background:var(--em);color:#fff}
 .w{cursor:default}.w.k{cursor:pointer;border-bottom:2px dotted var(--gold)}.w.on{background:color-mix(in srgb,var(--gold) 25%,transparent);border-radius:6px}
-#wbox{position:fixed;left:8px;right:8px;bottom:8px;max-width:744px;margin:0 auto;background:var(--paper);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px -12px #0007;z-index:20;max-height:55vh;overflow:auto}
-#wbox .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#wbox .h b{font:700 24px Amiri,serif}#wbox .x{background:none;border:0;font-size:22px;color:var(--mute);min-width:44px;min-height:44px}
-#wbox p{margin:6px 0 0;white-space:pre-line}
 span.ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.12em;unicode-bidi:isolate}
 .arabic{font-family:"Amiri Quran",Amiri,serif;font-size:clamp(28px,7vw,38px);line-height:2.15;direction:rtl;text-align:right;margin:12px 0 10px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
 button{font:inherit;cursor:pointer}
@@ -92,15 +88,13 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 <header><div class="in">
 <h1>Günün Ayeti</h1>
 <p id="today">Her gün bir ayet ezberle</p>
-<nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#lugat" id="n-lugat">Lügat</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
+<nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
 </div></header>
-<div id="wbox" class="hide" role="dialog" aria-label="Kelime anlamı"><div class="h"><b id="wAr"></b><button class="x" id="wX" type="button" aria-label="Kapat">×</button></div><div class="src" id="wTl"></div><p id="wM"></p><div class="src">Kaynak: en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân</div></div>
 <main class="wrap">
 <section id="v-bugun">
   <div class="frame"><div class="frame-in">
     <div class="ref"><span id="ref">Yükleniyor…</span><small id="refsub"></small></div>
     <div id="arabic" class="arabic" lang="ar"></div>
-    <div id="wlist" class="wlist hide"></div>
     <p class="meal" id="meal"></p>
     <div class="src">Meal: Elmalılı Hamdi Yazır (sadeleştirilmiş)</div>
     <p class="meal" id="meal2"></p>
@@ -139,17 +133,6 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
   <div id="hits"></div>
 </section>
 
-<section id="v-lugat" class="hide">
-  <h2>Kur’ân Lügati</h2>
-  <p class="lead">en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân · Hasîrîzâde Elîf Efendi</p>
-  <label for="lq">Kelime ara (Arapça ya da düz Türkçe harflerle okunuşu)</label>
-  <input type="search" id="lq" placeholder="ör. hayt, ebb, تسفكون">
-  <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:6px"><input type="checkbox" id="lm"> Açıklamaların içinde de ara</label>
-  <p class="lead" style="margin:10px 0 0">Fihrist — harfe dokun, o harfle başlayan kelimeler listelensin:</p>
-  <div class="fx" id="lfx"></div>
-  <p class="lead" id="lInfo"></p>
-  <div id="lhits"></div>
-</section>
 
 <section id="v-ezberlerim" class="hide">
   <h2>Ezberlediklerim</h2>
@@ -180,7 +163,6 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
     <p><b>Meâl-i Âlî ve Tefsiri:</b> Ömer Nasuhi Bilmen (8 cilt). Meal 6234, izah 6217 ayette var.</p>
     <p><b>Tıbyân Tefsiri:</b> Ahmed Davudoğlu’nun hazırladığı baskı (4 cilt). Yaklaşık 5830 ayette var; PDF’te eksik olan sayfaların ayetleri boştur.</p>
     <p><b>Gurâbzâde Tefsiri:</b> Zübedü Âsâri’l-Mevâhib ve’l-Envâr, Gurâbzâde Ahmed Efendi; hazırlayan Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu. Dipnotlar ve yazma varak numaraları alınmadı.</p>
-    <p><b>Kelime anlamları ve Lügat:</b> en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân, Hasîrîzâde Elîf Efendi; yayına hazırlayanlar Mustafa Koç, Eyyüp Tanrıverdi (Türkiye Yazma Eserler Kurumu). Her madde, dipnotunda gösterilen ayete bağlandı. Sözlük yalnızca açıklama gerektiren kelimeleri ele alır.</p>
     <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
@@ -205,7 +187,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261201-2';
+const PAGE_V='20261201-3';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -246,42 +228,12 @@ function pushNotif(){
 }
 
 /* ---- görünümler ---- */
-const VIEWS=['bugun','arastirma','lugat','ezberlerim','ayarlar'];
-function show(v){if(v==='lugat')initLugat();for(const n of VIEWS){$('v-'+n).classList.toggle('hide',n!==v);$('n-'+n).classList.toggle('on',n===v)}window.scrollTo(0,0)}
+const VIEWS=['bugun','arastirma','ezberlerim','ayarlar'];
+function show(v){for(const n of VIEWS){$('v-'+n).classList.toggle('hide',n!==v);$('n-'+n).classList.toggle('on',n===v)}window.scrollTo(0,0)}
 function route(){const h=(location.hash||'#bugun').slice(1);const v=VIEWS.includes(h)?h:'bugun';show(v);
   if(v==='ezberlerim')renderMem();if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
 addEventListener('hashchange',route);
 document.querySelectorAll('nav a').forEach(l=>l.addEventListener('click',()=>setTimeout(route,0)));
-const LN=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f\u02be\u02bf\u2019\u2018'ʿʾ’\-\s]/g,'').replace(/ı/g,'i').toLowerCase();
-const LA=t=>String(t).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/\s/g,'');
-const ART=/^(el|en|eş|es|er|et|ed|ez|eẕ|eẓ|eṣ|eḍ|eṭ|es̱)-/;
-const LK=t=>LN(String(t).replace(ART,''));
-async function initLugat(){
-  if(initLugat.done)return;initLugat.done=true;
-  $('lInfo').textContent='Yükleniyor…';
-  try{if(!KE)KE=await local('data/kelime/entries.json')}catch(e){$('lInfo').textContent='Lügat yüklenemedi; internet bağlantısını kontrol et.';initLugat.done=false;return}
-  const idx=KE.map((e,i)=>({i,t:LN(e.t),k:LK(e.t),a:LA(e.ar||''),m:LN(e.m)}));
-  idx.sort((x,y)=>x.k.localeCompare(y.k));
-  const letters=[...new Set(idx.map(x=>x.k[0]).filter(Boolean))];
-  const fx=$('lfx');fx.textContent='';let cur=null;
-  function openE(e,body){if(body.dataset.f)return;body.dataset.f=1;const p=document.createElement('p');p.style.whiteSpace='pre-line';rich(p,e.m);body.appendChild(p);
-    if(e.r&&e.r.length){const r=document.createElement('div');r.className='row';for(const [s,a] of e.r){const g=document.createElement('button');g.type='button';g.className='btn';g.textContent=nm(s)+' '+a;g.onclick=()=>openAyah(s,a);r.appendChild(g)}body.appendChild(r)}}
-  function list(res){const box=$('lhits');box.textContent='';
-    for(const x of res){const e=KE[x.i];const d=document.createElement('div');d.className='hit';
-      const b=document.createElement('button');b.type='button';b.innerHTML='<b></b> <span class="ar" dir="rtl" lang="ar"></span>';b.querySelector('b').textContent=e.t;b.querySelector('.ar').textContent=e.ar||'';
-      const body=document.createElement('div');body.className='hide';
-      b.onclick=()=>{const h=body.classList.toggle('hide');if(!h)openE(e,body)};
-      d.appendChild(b);d.appendChild(body);box.appendChild(d)}}
-  for(const L of letters){const b=document.createElement('button');b.type='button';b.textContent=L.toUpperCase();b.onclick=()=>{cur=L;$('lq').value='';fx.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));const r=idx.filter(x=>x.k[0]===L);$('lInfo').textContent=L.toUpperCase()+' harfi: '+r.length+' madde';list(r)};fx.appendChild(b)}
-  const draw=()=>{
-    const q=$('lq').value.trim();
-    if(!q){if(!cur)fx.firstChild&&fx.firstChild.click();return}
-    fx.querySelectorAll('button').forEach(z=>z.classList.remove('on'));cur=null;
-    const isA=/[\u0600-\u06FF]/.test(q);const k=isA?LA(q):LN(q);const inM=$('lm').checked;
-    const res=idx.filter(x=>isA?x.a.includes(k):(x.t.includes(k)||x.k.startsWith(k)||(inM&&x.m.includes(k)))).slice(0,150);
-    $('lInfo').textContent=res.length?res.length+(res.length===150?'+':'')+' madde':'Bu kelime lügatte bulunamadı.';list(res)};
-  let tm;$('lq').oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};$('lm').onchange=draw;draw();
-}
 function openAyah(s,a){history.replaceState(null,'','#bugun');show('bugun');showAyah(s,a,false)}
 
 function showAyah(s,a,isToday){
@@ -290,8 +242,7 @@ function showAyah(s,a,isToday){
   $('ref').textContent=nm(s)+' Sûresi, '+a+'. ayet';
   const memd=ST.mem.find(x=>x.s===s&&x.a===a);
   $('refsub').textContent=isToday?(ST.rep[key(s,a)]?ST.rep[key(s,a)]+'. tekrar':'Bugünün ayeti'):(memd?'Ezberlendi · '+fmt(memd.d):'');
-  $('arabic').textContent=ar;$('meal').textContent=meal;$('wbox').classList.add('hide');
-  renderWords(s,a,ar);
+  $('arabic').textContent=ar;$('meal').textContent=meal;
   $('meal2').textContent='';$('meal2src').classList.add('hide');
   local(`data/bilmen/${s}.json`).then(d=>{if(!shown||shown.s!==s||shown.a!==a)return;const e=d[a];if(!e||!e.m)return;$('meal2').textContent=e.m;$('meal2src').textContent='Meal: Ömer Nasuhi Bilmen, Meâl-i Âlî'+(e.mg&&e.mg.length>1?' ('+e.mg[0]+'–'+e.mg[e.mg.length-1]+'. ayetler birlikte)':'');$('meal2src').classList.remove('hide')}).catch(()=>{});
   $('acts').classList.toggle('hide',!isToday);$('nextNow').classList.toggle('hide',!(isToday&&ST.done));
@@ -373,29 +324,6 @@ $('doneBtn').onclick=()=>{const {s,a}=ST.cur;if(!ST.mem.find(x=>x.s===s&&x.a===a
 $('againBtn').onclick=()=>{const {s,a}=ST.cur;const k=key(s,a);ST.mem=ST.mem.filter(x=>!(x.s===s&&x.a===a&&x.d===dayStr()));ST.done=false;ST.rep[k]=(ST.rep[k]||0)+1;save();showAyah(s,a,true);$('msg').textContent='Tamam, bu ayet yarın tekrar gelecek.'};
 $('nextNow').onclick=()=>{ST.cur=nextFree(ST.cur);ST.done=false;ST.date=dayStr();save();showAyah(ST.cur.s,ST.cur.a,true)};
 $('backToday').onclick=()=>showAyah(ST.cur.s,ST.cur.a,true);
-let KE=null;
-function openW(ar,id,sp){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));if(sp)sp.classList.add('on');
-  $('wAr').textContent=ar;$('wTl').textContent=KE[id].t;rich($('wM'),KE[id].m);$('wbox').classList.remove('hide')}
-async function renderWords(s,a,ar){
-  let map={};const wl=$('wlist');wl.textContent='';wl.classList.add('hide');
-  try{const d=await local(`data/kelime/${s}.json`);map=d[a]||{};if(!KE)KE=await local('data/kelime/entries.json')}catch(e){map={}}
-  if(!shown||shown.s!==s||shown.a!==a||!KE)return;
-  const box=$('arabic');box.textContent='';let w=0;
-  ar.split(' ').forEach((tok,i)=>{
-    if(i)box.appendChild(document.createTextNode(' '));
-    const isW=/[\u0621-\u064A]/.test(tok);if(isW)w++;
-    const sp=document.createElement('span');sp.textContent=tok;sp.className='w';
-    const id=isW?map[w]:undefined;
-    if(id!==undefined&&KE[id]){sp.classList.add('k');sp.tabIndex=0;sp.setAttribute('role','button');
-      const open=()=>openW(tok,id,sp);
-      sp.onclick=open;sp.onkeydown=e=>{if(e.key==='Enter')open()}}
-    box.appendChild(sp)});
-  const extra=(map._||[]).filter(id=>KE[id]);
-  if(extra.length){wl.appendChild(document.createTextNode('Bu ayetteki diğer kelime açıklamaları: '));
-    extra.forEach(id=>{const b=document.createElement('button');b.type='button';b.textContent=KE[id].t;b.onclick=()=>openW('',id,null);wl.appendChild(b)});
-    wl.classList.remove('hide')}
-}
-$('wX').onclick=()=>{$('wbox').classList.add('hide');document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'))};
 function prevAyah(s,a){if(a>1)return{s,a:a-1};return s>1?{s:s-1,a:Q.counts[s-2]}:{s:114,a:Q.counts[113]}}
 function goAyah(p){showAyah(p.s,p.a,p.s===ST.cur.s&&p.a===ST.cur.a);window.scrollTo(0,0)}
 $('prevA').onclick=()=>goAyah(prevAyah(shown.s,shown.a));
