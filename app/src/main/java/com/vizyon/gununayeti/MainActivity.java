@@ -116,6 +116,18 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void reload() {
+            runOnUiThread(() -> loadContent());
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
         public void copy(String text) {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Günün Ayeti", text));

@@ -180,6 +180,10 @@ nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
   </div>
   <div class="acts"><button class="btn pri" id="setBtn" type="button">Buradan başla</button></div>
   <p class="note" id="setMsg"></p>
+  <h2>Güncelleme</h2>
+  <p class="lead">Yeni eklenenler uygulama açılınca kendiliğinden gelir. Gelmediyse buradan güncelle.</p>
+  <div class="acts"><button class="btn pri" id="upBtn" type="button">Şimdi güncelle</button><button class="btn" id="apkBtn" type="button">Yeni APK’yı indir</button></div>
+  <p class="note" id="upMsg"></p>
   <h2>Kaynaklar</h2>
   <div class="card">
     <p><b>Ayet metni:</b> Hafs rivayeti, Medine Mushafı.</p>
@@ -214,7 +218,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261202-1';
+const PAGE_V='20261202-2';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -222,6 +226,7 @@ async function selfUpdate(){
       if(m&&m[1]!==PAGE_V&&h.includes('<html')){document.open();document.write(h);document.close();return}}}catch(e){}
   selfUpdate.busy=0}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')selfUpdate()});
+setTimeout(selfUpdate,1500);
 async function getData(p){ // önce internetten (güncel), olmazsa uygulamanın içinden
   try{const r=await fetch(REMOTE+p+'?v='+VER);if(r.ok)return await r.json()}catch(e){}
   if(AND&&AND.readAsset){try{const t=AND.readAsset('www/'+p);if(t)return JSON.parse(t)}catch(e){}}
@@ -431,6 +436,14 @@ function initSettings(){
   $('tmTest').onclick=()=>{try{AND.testNotif();$('tmMsg').textContent='Deneme bildirimi gönderildi.'}catch(e){}};
 }
 
+$('upMsg').textContent='Sayfa sürümü: '+PAGE_V;
+$('upBtn').onclick=async()=>{$('upMsg').textContent='Kontrol ediliyor…';
+  try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const h=await r.text();const m=h.match(/const PAGE_V='([^']+)'/);
+    if(m&&m[1]!==PAGE_V&&h.includes('<html')){$('upMsg').textContent='Yeni sürüm bulundu, yükleniyor…';
+      if(window.Android&&Android.reload){Android.reload()}else{document.open();document.write(h);document.close()}}
+    else{$('upMsg').textContent='Uygulama güncel (sürüm '+PAGE_V+').';for(const k in cache)delete cache[k];NF=null;nfBusy=false}}
+  catch(e){$('upMsg').textContent='İnternete bağlanılamadı; güncelleme kontrol edilemedi.'}};
+$('apkBtn').onclick=()=>{const u='https://github.com/osmankirit-web/gunun-ayeti/releases/latest/download/GununAyeti.apk';if(window.Android&&Android.openUrl)Android.openUrl(u);else location.href=u};
 /* ---- başlat ---- */
 (async()=>{
   Q=await loadQuran();
