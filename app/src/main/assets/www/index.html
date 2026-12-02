@@ -84,6 +84,7 @@ nav a{font-size:14px;padding:12px 2px}
 mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 .lbab{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;direction:rtl}.lbab button{font:inherit;font-size:1.25em;min-width:40px;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit}.lfx li button .ar{font-size:1.2em;margin-inline-start:6px}.lfx li button small{display:block}
 nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}.chk:last-child{border-bottom:0}.chk input{width:22px;height:22px;margin-top:3px;flex:none}.chk small{display:block;opacity:.75}
 </style>
 </head>
 <body>
@@ -180,6 +181,9 @@ nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
   </div>
   <div class="acts"><button class="btn pri" id="setBtn" type="button">Buradan başla</button></div>
   <p class="note" id="setMsg"></p>
+  <h2>Gösterilecek tefsirler</h2>
+  <p class="lead">İşareti kaldırdığın tefsir ayet sayfasında görünmez. İstediğin zaman tekrar açabilirsin.</p>
+  <div class="card" id="tefOpts"></div>
   <h2>Güncelleme</h2>
   <p class="lead">Yeni eklenenler uygulama açılınca kendiliğinden gelir. Gelmediyse buradan güncelle.</p>
   <div class="acts"><button class="btn pri" id="upBtn" type="button">Şimdi güncelle</button><button class="btn" id="apkBtn" type="button">Yeni APK’yı indir</button></div>
@@ -195,6 +199,7 @@ nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
     <p><b>Gurâbzâde Tefsiri:</b> Zübedü Âsâri’l-Mevâhib ve’l-Envâr, Gurâbzâde Ahmed Efendi; hazırlayan Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu. Dipnotlar ve yazma varak numaraları alınmadı.</p>
     <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
     <p><b>Lügat [Nûru’l-Furkân]:</b> en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân, Hasîrîzâde Elîf Efendi; Türkiye Yazma Eserler Kurumu baskısı (2 cilt). Fihrist ve maddeler kitaptan alındı.</p>
+    <p><b>Hülâsatü’l-Beyân fî Tefsîri’l-Kur’ân:</b> Konyalı Mehmed Vehbi Efendi (16 cilt, Mümin Çevik baskısı). Gönderilen PDF’te bazı sayfalar bozuk olduğu için Yûsuf sûresinin sonundan Hicr’in başına ve Secde’den Zâriyât’a kadar olan kısımlar yoktur; yaklaşık 4790 ayette var.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
   </div>
@@ -218,7 +223,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261202-2';
+const PAGE_V='20261202-3';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -289,6 +294,7 @@ const TR=[
    fmt:(d,a)=>{const e=d[a];if(!e)return null;const lab=g=>g&&g.length>1?' ('+g[0]+'–'+g[g.length-1]+'. ayetler birlikte)':'';
      const t=(e.m?'Meâl-i Âlî'+lab(e.mg)+': '+e.m:'')+(e.i?(e.m?'\n\n':'')+'İzah'+lab(e.ig)+': '+e.i:'');return t?{t}:null}},
  {k:'tib',t:'Tıbyân Tefsiri',by:'Ahmed Davudoğlu’nun hazırladığı baskı',get:(s)=>local(`data/tibyan/${s}.json`),own:true,opt:true,noAr:''},
+ {k:'hb',t:'Hülâsatü’l-Beyân fî Tefsîri’l-Kur’ân',by:'Konyalı Mehmed Vehbi Efendi',get:(s)=>local(`data/hulasa/${s}.json`),own:true,opt:true,noAr:''},
  {k:'gur',t:'Zübedü Âsâri’l-Mevâhib ve’l-Envâr (Gurâbzâde Tefsiri)',by:'Gurâbzâde Ahmed Efendi · Hazırlayan: Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu',get:(s)=>local(`data/gur/${s}.json`),own:true,opt:true,noAr:''},
  {k:'muh',t:'Muhtasar Tefsir',by:'el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi',slug:'turkish-mokhtasar',ar:{slug:'ar-tafsir-al-mukhtasar'}}];
 const AR=[
@@ -326,8 +332,9 @@ $('cpAr').onclick=()=>doCopy(arText()+'\n'+ayahHead());
 $('shAr').onclick=()=>doShare(arText()+'\n'+ayahHead());
 $('cpAll').onclick=()=>doCopy(allText());
 $('shAll').onclick=()=>doShare(allText());
-function renderTefsir(s,a){TEFS={};
-  const all=[...TR.map(x=>({...x,tr:true})),...AR];
+function tefOff(){try{return new Set(JSON.parse(localStorage.getItem('tef-off')||'[]'))}catch(e){return new Set()}}
+function renderTefsir(s,a){TEFS={};const off=tefOff();
+  const all=[...TR.map(x=>({...x,tr:true})),...AR].filter(c=>!off.has(c.k));
   $('tefsir').innerHTML=all.map(c=>`<div class="card" id="c-${c.k}"><h3>${c.t}</h3><div class="by">${c.by}</div><span class="tag hide" id="g-${c.k}"></span>`+
     (c.tr?`<p id="t-${c.k}" class="wait">Yükleniyor…</p><button class="link hide" type="button" id="m-${c.k}">Devamını oku</button>`+
       (c.ar?`<br><button class="link" type="button" id="xb-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="x-${c.k}" lang="ar"></div>`:`<div class="src">${c.noAr||''}</div>`)
@@ -444,6 +451,11 @@ $('upBtn').onclick=async()=>{$('upMsg').textContent='Kontrol ediliyor…';
     else{$('upMsg').textContent='Uygulama güncel (sürüm '+PAGE_V+').';for(const k in cache)delete cache[k];NF=null;nfBusy=false}}
   catch(e){$('upMsg').textContent='İnternete bağlanılamadı; güncelleme kontrol edilemedi.'}};
 $('apkBtn').onclick=()=>{const u='https://github.com/osmankirit-web/gunun-ayeti/releases/latest/download/GununAyeti.apk';if(window.Android&&Android.openUrl)Android.openUrl(u);else location.href=u};
+function initTefOpts(){const off=tefOff();
+  $('tefOpts').innerHTML=[...TR,...AR].map(c=>`<label class="chk"><input type="checkbox" data-k="${c.k}"${off.has(c.k)?'':' checked'}> <span><b>${esc(c.t)}</b><small>${esc(c.by)}</small></span></label>`).join('');
+  $('tefOpts').querySelectorAll('input').forEach(i=>i.onchange=()=>{const o=tefOff();if(i.checked)o.delete(i.dataset.k);else o.add(i.dataset.k);
+    try{localStorage.setItem('tef-off',JSON.stringify([...o]))}catch(e){}if(shown)renderTefsir(shown.s,shown.a)})}
+initTefOpts();
 /* ---- başlat ---- */
 (async()=>{
   Q=await loadQuran();
