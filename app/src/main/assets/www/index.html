@@ -82,13 +82,15 @@ nav a{font-size:14px;padding:12px 2px}
 .hit button{background:none;border:0;color:inherit;text-align:left;padding:0;width:100%;min-height:44px;font:inherit}
 .hit b{color:var(--em);font-family:Literata,serif}
 mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
+.lbab{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;direction:rtl}.lbab button{font:inherit;font-size:1.25em;min-width:40px;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit}.lfx li button .ar{font-size:1.2em;margin-inline-start:6px}.lfx li button small{display:block}
+nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
 </style>
 </head>
 <body>
 <header><div class="in">
 <h1>Günün Ayeti</h1>
 <p id="today">Her gün bir ayet ezberle</p>
-<nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
+<nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#lugat" id="n-lugat">Lügat [Nûru’l-Furkân]</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
 </div></header>
 <main class="wrap">
 <section id="v-bugun">
@@ -140,6 +142,30 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
   <ul class="list" id="memList"></ul>
 </section>
 
+<section id="v-lugat" class="hide">
+  <div id="lFx">
+    <h2>Lügat [Nûru’l-Furkân]</h2>
+    <p class="lead">en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân · Hasîrîzâde Elîf Efendi (2 cilt). Kitabın başındaki fihrist: kelimeye dokununca kitaptaki maddesi açılır.</p>
+    <label for="lq">Kelime ara (Türkçe harflerle ya da Arapça)</label>
+    <input type="search" id="lq" placeholder="ör. amene, rahmet, kalem" autocomplete="off">
+    <div class="lbab" id="lBab"></div>
+    <p class="lead" id="lInfo">Yükleniyor…</p>
+    <ul class="list lfx" id="lList"></ul>
+  </div>
+  <div id="lEnt" class="hide">
+    <button class="link" type="button" id="lBack">← Fihriste dön</button>
+    <div class="card">
+      <h3 id="leT"></h3>
+      <div class="arabic" id="leA" lang="ar" dir="rtl" style="font-size:1.6em"></div>
+      <div class="by" id="leP"></div>
+      <p id="leX" style="white-space:pre-line"></p>
+      <div id="leF" class="src" style="white-space:pre-line"></div>
+      <div class="cpy"><button type="button" id="leCp">Kopyala</button><button type="button" id="leSh">Paylaş</button></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="lePrev" type="button">← Önceki madde</button><button class="btn" id="leNext" type="button">Sonraki madde →</button></div>
+  </div>
+</section>
+
 <section id="v-ayarlar" class="hide">
   <div id="notifBox"><h2>Günlük bildirim</h2>
   <p class="lead">Her gün bu saatte günün ayetinin meali bildirim olarak gelir.</p>
@@ -164,6 +190,7 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
     <p><b>Tıbyân Tefsiri:</b> Ahmed Davudoğlu’nun hazırladığı baskı (4 cilt). Yaklaşık 5830 ayette var; PDF’te eksik olan sayfaların ayetleri boştur.</p>
     <p><b>Gurâbzâde Tefsiri:</b> Zübedü Âsâri’l-Mevâhib ve’l-Envâr, Gurâbzâde Ahmed Efendi; hazırlayan Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu. Dipnotlar ve yazma varak numaraları alınmadı.</p>
     <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
+    <p><b>Lügat [Nûru’l-Furkân]:</b> en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân, Hasîrîzâde Elîf Efendi; Türkiye Yazma Eserler Kurumu baskısı (2 cilt). Fihrist ve maddeler kitaptan alındı.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
   </div>
@@ -187,7 +214,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261201-3';
+const PAGE_V='20261202-1';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -228,10 +255,10 @@ function pushNotif(){
 }
 
 /* ---- görünümler ---- */
-const VIEWS=['bugun','arastirma','ezberlerim','ayarlar'];
+const VIEWS=['bugun','arastirma','ezberlerim','lugat','ayarlar'];
 function show(v){for(const n of VIEWS){$('v-'+n).classList.toggle('hide',n!==v);$('n-'+n).classList.toggle('on',n===v)}window.scrollTo(0,0)}
 function route(){const h=(location.hash||'#bugun').slice(1);const v=VIEWS.includes(h)?h:'bugun';show(v);
-  if(v==='ezberlerim')renderMem();if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
+  if(v==='ezberlerim')renderMem();if(v==='lugat')initNF();if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
 addEventListener('hashchange',route);
 document.querySelectorAll('nav a').forEach(l=>l.addEventListener('click',()=>setTimeout(route,0)));
 function openAyah(s,a){history.replaceState(null,'','#bugun');show('bugun');showAyah(s,a,false)}
@@ -357,6 +384,40 @@ function search(){
     return `<div class="hit"><button type="button" data-s="${s}" data-a="${a}"><b>${esc(nm(s))} ${a}</b><br>${h}</button></div>`}).join('');
   $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>openAyah(+b.dataset.s,+b.dataset.a));
 }
+
+/* ---- lügat (Nûru'l-Furkân) ---- */
+let NF=null,nfBusy=false,nfCur=-1;
+const nfN=t=>String(t||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯʾʿʼ’'`ʾʿ\-\s]/g,'').replace(/ı/g,'i');
+const nfA=t=>String(t||'').replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s/g,'');
+async function initNF(){
+  if(NF||nfBusy)return;nfBusy=true;
+  try{NF=await getData('data/nurulfurkan.json')}catch(e){$('lInfo').textContent='İnternet bağlantısı yok; lügat yüklenemedi.';nfBusy=false;return}
+  NF.toc.forEach(t=>{t.n=nfN(t.t);t.na=nfA(t.a)});
+  $('lBab').innerHTML=NF.bab.map(b=>`<button type="button" data-b="${b[0]}" title="${esc(b[1])}">${b[0]}</button>`).join('');
+  $('lBab').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lq').value='';nfList(NF.toc.filter(t=>t.b===b.dataset.b),'Bâbu’l-'+b.title)});
+  let tm=null;$('lq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(nfSearch,200)});
+  $('lBack').onclick=()=>{$('lEnt').classList.add('hide');$('lFx').classList.remove('hide');window.scrollTo(0,nfBack.y||0)};
+  $('lePrev').onclick=()=>nfOpen(nfCur-1);$('leNext').onclick=()=>nfOpen(nfCur+1);
+  const etext=()=>{const e=NF.ent[nfCur];return e.t+' '+e.a+'\n(Nûru’l-Furkân, Cilt '+e.v+', s. '+e.p+')\n\n'+e.x+(e.f.length?'\n\n'+e.f.join('\n'):'')};
+  $('leCp').onclick=()=>doCopy(etext());$('leSh').onclick=()=>doShare(etext());
+  nfList(NF.toc.filter(t=>t.b==='ا'),'Bâbu’l-Hemze');
+}
+function nfSearch(){const q=$('lq').value.trim();if(!q){nfList(NF.toc.filter(t=>t.b==='ا'),'Bâbu’l-Hemze');return}
+  const isA=/[؀-ۿ]/.test(q);const w=isA?nfA(q):nfN(q);if(!w)return;
+  const pre=[],inn=[];for(const t of NF.toc){const h=isA?t.na:t.n;if(h.startsWith(w))pre.push(t);else if(h.includes(w))inn.push(t)}
+  nfList(pre.concat(inn),null,true)}
+function nfList(items,title,search){
+  $('lInfo').textContent=(title?title+' · ':'')+(items.length?items.length+' kelime':'Bulunamadı. Harfleri sadeleştirerek dene (ör. “hamd”, “ilm”).');
+  const shown=items.slice(0,400);
+  $('lList').innerHTML=shown.map(t=>`<li><button type="button" data-i="${NF.toc.indexOf(t)}"><b>${esc(t.t)}</b> <span class="ar" dir="rtl" lang="ar">${esc(t.a)}</span><small>Cilt ${t.v}, s. ${t.p}</small></button></li>`).join('')+(items.length>400?'<li class="empty">İlk 400 gösteriliyor; aramayı daralt.</li>':'');
+  $('lList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=NF.toc[+b.dataset.i];nfBack.y=window.scrollY;if(t.e==null){toast('Bu maddenin metni ayrılamadı (Cilt '+t.v+', s. '+t.p+')');return}nfOpen(t.e)});
+}
+function nfBack(){}
+function nfOpen(i){if(!NF||i<0||i>=NF.ent.length)return;nfCur=i;const e=NF.ent[i];
+  $('lFx').classList.add('hide');$('lEnt').classList.remove('hide');
+  $('leT').textContent=e.t;$('leA').textContent=e.a;$('leP').textContent='Nûru’l-Furkân · Cilt '+e.v+', sayfa '+e.p;
+  rich($('leX'),e.x||'');$('leF').textContent=e.f.length?'Dipnotlar:\n'+e.f.join('\n'):'';
+  $('lePrev').disabled=i===0;$('leNext').disabled=i===NF.ent.length-1;window.scrollTo(0,0)}
 
 /* ---- ayarlar ---- */
 function initSettings(){
