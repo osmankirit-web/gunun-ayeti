@@ -21,5 +21,6 @@ android {
         release { minifyEnabled false; signingConfig signingConfigs.sabit }
         debug { signingConfig signingConfigs.sabit }
     }
+    androidResources { ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!esbab' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

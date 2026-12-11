@@ -83,7 +83,7 @@ nav a{font-size:14px;padding:12px 2px}
 .hit b{color:var(--em);font-family:Literata,serif}
 mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 .lbab{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;direction:rtl}.lbab button{font:inherit;font-size:1.25em;min-width:40px;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit}.lfx li button .ar{font-size:1.2em;margin-inline-start:6px}.lfx li button small{display:block}
-nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
+nav a{line-height:1.25}nav a#n-lugat{flex:1.5}nav a#n-esbab{flex:1.2}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}.chk:last-child{border-bottom:0}.chk input{width:22px;height:22px;margin-top:3px;flex:none}.chk small{display:block;opacity:.75}
 </style>
 </head>
@@ -91,7 +91,7 @@ nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
 <header><div class="in">
 <h1>Günün Ayeti</h1>
 <p id="today">Her gün bir ayet ezberle</p>
-<nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#lugat" id="n-lugat">Lügat [Nûru’l-Furkân]</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
+<nav><a href="#bugun" id="n-bugun">Bugün</a><a href="#arastirma" id="n-arastirma">Araştırma</a><a href="#ezberlerim" id="n-ezberlerim">Ezberlerim</a><a href="#lugat" id="n-lugat">Lügat [Nûru’l-Furkân]</a><a href="#esbab" id="n-esbab">Esbâb-ı Nüzûl</a><a href="#ayarlar" id="n-ayarlar">Ayarlar</a></nav>
 </div></header>
 <main class="wrap">
 <section id="v-bugun">
@@ -167,6 +167,27 @@ nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
   </div>
 </section>
 
+<section id="v-esbab" class="hide">
+  <div id="ebFx">
+    <h2>Esbâb-ı Nüzûl</h2>
+    <p class="lead">Kitabın her cildinin başındaki fihrist (11 cilt). Konuya dokununca kitaptaki sayfası açılır.</p>
+    <label for="ebq">Konu ara</label>
+    <input type="search" id="ebq" placeholder="ör. besmele, Bedir, kıble" autocomplete="off">
+    <div class="lbab" id="ebVol" style="direction:ltr"></div>
+    <p class="lead" id="ebInfo">Yükleniyor…</p>
+    <ul class="list lfx" id="ebList"></ul>
+  </div>
+  <div id="ebPg" class="hide">
+    <button class="link" type="button" id="ebBack">← Fihriste dön</button>
+    <h3 id="ebT" style="margin:8px 0 4px"></h3>
+    <div class="by" id="ebP"></div>
+    <div class="row" style="margin:8px 0"><button class="btn" id="ebPrev" type="button">← Önceki sayfa</button><button class="btn" id="ebNext" type="button">Sonraki sayfa →</button></div>
+    <div class="card" style="padding:6px;background:#fff"><img id="ebImg" alt="Kitap sayfası" style="width:100%;height:auto;display:block"></div>
+    <p class="note" id="ebErr"></p>
+    <div class="row" style="margin:8px 0"><button class="btn" id="ebPrev2" type="button">← Önceki sayfa</button><button class="btn" id="ebNext2" type="button">Sonraki sayfa →</button></div>
+  </div>
+</section>
+
 <section id="v-ayarlar" class="hide">
   <div id="notifBox"><h2>Günlük bildirim</h2>
   <p class="lead">Her gün bu saatte günün ayetinin meali bildirim olarak gelir.</p>
@@ -200,6 +221,7 @@ nav a{line-height:1.25}nav a#n-lugat{flex:1.5}
     <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
     <p><b>Lügat [Nûru’l-Furkân]:</b> en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân, Hasîrîzâde Elîf Efendi; Türkiye Yazma Eserler Kurumu baskısı (2 cilt). Fihrist ve maddeler kitaptan alındı.</p>
     <p><b>Hülâsatü’l-Beyân fî Tefsîri’l-Kur’ân:</b> Konyalı Mehmed Vehbi Efendi (16 cilt, Mümin Çevik baskısı). Gönderilen PDF’te bazı sayfalar bozuk olduğu için Yûsuf sûresinin sonundan Hicr’in başına ve Secde’den Zâriyât’a kadar olan kısımlar yoktur; yaklaşık 4790 ayette var.</p>
+    <p><b>Esbâb-ı Nüzûl:</b> 11 cilt; fihrist kitaptan alındı, sayfalar kitabın taranmış sayfalarıdır.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
   </div>
@@ -223,7 +245,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261202-3';
+const PAGE_V='20261212-1';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -265,10 +287,10 @@ function pushNotif(){
 }
 
 /* ---- görünümler ---- */
-const VIEWS=['bugun','arastirma','ezberlerim','lugat','ayarlar'];
+const VIEWS=['bugun','arastirma','ezberlerim','lugat','esbab','ayarlar'];
 function show(v){for(const n of VIEWS){$('v-'+n).classList.toggle('hide',n!==v);$('n-'+n).classList.toggle('on',n===v)}window.scrollTo(0,0)}
 function route(){const h=(location.hash||'#bugun').slice(1);const v=VIEWS.includes(h)?h:'bugun';show(v);
-  if(v==='ezberlerim')renderMem();if(v==='lugat')initNF();if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
+  if(v==='ezberlerim')renderMem();if(v==='lugat')initNF();if(v==='esbab')initEB();if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
 addEventListener('hashchange',route);
 document.querySelectorAll('nav a').forEach(l=>l.addEventListener('click',()=>setTimeout(route,0)));
 function openAyah(s,a){history.replaceState(null,'','#bugun');show('bugun');showAyah(s,a,false)}
@@ -430,6 +452,40 @@ function nfOpen(i){if(!NF||i<0||i>=NF.ent.length)return;nfCur=i;const e=NF.ent[i
   $('leT').textContent=e.t;$('leA').textContent=e.a;$('leP').textContent='Nûru’l-Furkân · Cilt '+e.v+', sayfa '+e.p;
   rich($('leX'),e.x||'');$('leF').textContent=e.f.length?'Dipnotlar:\n'+e.f.join('\n'):'';
   $('lePrev').disabled=i===0;$('leNext').disabled=i===NF.ent.length-1;window.scrollTo(0,0)}
+
+/* ---- Esbâb-ı Nüzûl ---- */
+let EB=null,ebBusy=false,ebCur=null,ebY=0;
+const EB_BASE=(typeof REMOTE!=='undefined'?REMOTE:'');
+async function initEB(){
+  if(EB||ebBusy)return;ebBusy=true;
+  try{EB=await getData('data/esbab-toc.json')}catch(e){$('ebInfo').textContent='İnternet bağlantısı yok; fihrist yüklenemedi.';ebBusy=false;return}
+  EB.forEach(t=>t.n=nfN(t.t));
+  $('ebVol').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-v="${i+1}">Cilt ${i+1}</button>`).join('');
+  $('ebVol').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ebq').value='';ebList(EB.filter(t=>t.v===+b.dataset.v),'Cilt '+b.dataset.v)});
+  let tm=null;$('ebq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=nfN($('ebq').value.trim());if(!w){ebList(EB.filter(t=>t.v===1),'Cilt 1');return}ebList(EB.filter(t=>t.n.includes(w)),null)},200)});
+  $('ebBack').onclick=()=>{$('ebPg').classList.add('hide');$('ebFx').classList.remove('hide');window.scrollTo(0,ebY)};
+  const mv=d=>{if(!ebCur)return;ebShow(ebCur.v,ebCur.i+d,ebCur.t,ebCur.p0,ebCur.i0)};
+  $('ebPrev').onclick=$('ebPrev2').onclick=()=>mv(-1);$('ebNext').onclick=$('ebNext2').onclick=()=>mv(1);
+  $('ebImg').onerror=()=>{$('ebErr').textContent='Sayfa resmi yüklenemedi (internet bağlantısını kontrol et).'};
+  $('ebImg').onload=()=>{$('ebErr').textContent=''};
+  ebList(EB.filter(t=>t.v===1),'Cilt 1');
+}
+function ebList(items,title){
+  $('ebInfo').textContent=(title?title+' · ':'')+(items.length?items.length+' konu':'Bulunamadı.');
+  const sh=items.slice(0,500);
+  $('ebList').innerHTML=sh.map(t=>`<li><button type="button" data-i="${EB.indexOf(t)}"><b>${esc(t.t)}</b><small>Cilt ${t.v}, s. ${t.p}</small></button></li>`).join('')+(items.length>500?'<li class="empty">İlk 500 gösteriliyor; aramayı daralt.</li>':'');
+  $('ebList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=EB[+b.dataset.i];ebY=window.scrollY;ebShow(t.v,t.i,t.t,t.p,t.i)});
+}
+function ebShow(v,i,t,p0,i0){if(i<0)return;ebCur={v,i,t,p0,i0};
+  $('ebFx').classList.add('hide');$('ebPg').classList.remove('hide');
+  $('ebT').textContent=t;const bp=p0+(i-i0);$('ebP').textContent='Esbâb-ı Nüzûl · Cilt '+v+', sayfa '+(bp>0?bp:'—');
+  $('ebErr').textContent='';$('ebImg').removeAttribute('src');window.scrollTo(0,0);
+  ebSrc(v,i).then(u=>{if(ebCur&&ebCur.v===v&&ebCur.i===i)$('ebImg').src=u}).catch(()=>{$('ebErr').textContent='Sayfa yüklenemedi (bu sayfa yok ya da internet bağlantısı yok).'})}
+let EBI=null;const SPR={};
+async function ebSrc(v,i){if(EB_BASE)return EB_BASE+'data/esbab/'+v+'/'+i+'.png';
+  if(!EBI)EBI=await getData('eb/index.json');const e=(EBI[v]||[])[i];if(!e)throw 0;const key=v+'-'+e[0];
+  if(!SPR[key])SPR[key]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>{delete SPR[key];no()};im.src='eb/'+key+'.png'});
+  const im=await SPR[key];const c=document.createElement('canvas');c.width=e[2];c.height=e[3];c.getContext('2d').drawImage(im,0,-e[1]);return c.toDataURL('image/png')}
 
 /* ---- ayarlar ---- */
 function initSettings(){
