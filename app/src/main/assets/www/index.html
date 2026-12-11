@@ -85,6 +85,13 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 .lbab{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;direction:rtl}.lbab button{font:inherit;font-size:1.25em;min-width:40px;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit}.lfx li button .ar{font-size:1.2em;margin-inline-start:6px}.lfx li button small{display:block}
 nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:1.25;padding:10px 8px!important}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}.chk:last-child{border-bottom:0}.chk input{width:22px;height:22px;margin-top:3px;flex:none}.chk small{display:block;opacity:.75}
+.arabic{font-size:calc(clamp(28px,7vw,38px)*var(--fa,1))}.meal{font-size:calc(clamp(21px,4.6vw,27px)*var(--ft,1))}
+.card p{font-size:calc(16px*var(--ft,1))}.ar-t{font-size:calc(19px*var(--fa,1))}
+.card.tef>h3{cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}.card.tef>h3::after{content:"▾";color:var(--gold);font-size:18px;transition:transform .2s}
+.card.tef.kapali>h3::after{transform:rotate(-90deg)}.card.tef.kapali>:not(h3):not(.by){display:none!important}.card.tef.kapali{padding-bottom:12px}
+.anav{display:flex;justify-content:space-between;gap:8px;margin:2px 0 4px}.anav button{font:600 14px Figtree,sans-serif;color:var(--em);background:var(--soft);border:0;border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.bm{font:600 14px Figtree,sans-serif;color:var(--em);background:transparent;border:1.5px solid var(--em);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}.bm.on{background:var(--em);color:var(--paper)}
+.rng{display:flex;align-items:center;gap:10px}.rng input{flex:1;accent-color:var(--em)}.rng b{min-width:48px;text-align:right}
 </style>
 </head>
 <body>
@@ -95,8 +102,10 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
 </div></header>
 <main class="wrap">
 <section id="v-bugun">
+  <button class="link hide" id="resumeA" type="button"></button>
   <div class="frame"><div class="frame-in">
     <div class="ref"><span id="ref">Yükleniyor…</span><small id="refsub"></small></div>
+    <div class="anav"><button type="button" id="prevA2">‹ Önceki ayet</button><button type="button" id="nextA2">Sonraki ayet ›</button></div>
     <div id="arabic" class="arabic" lang="ar"></div>
     <p class="meal" id="meal"></p>
     <div class="src">Meal: Elmalılı Hamdi Yazır (sadeleştirilmiş)</div>
@@ -118,7 +127,7 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
   <button class="link hide" id="backToday" type="button">← Bugünün ayetine dön</button>
   <p class="note" id="msg"></p>
   <h2>Tefsirler</h2>
-  <p class="lead">Türkçe tefsirler açık gelir. Arapça tefsirlerin metni “Arapça metni göster” ile açılır. İçerik internetten güncel olarak yüklenir; internet yoksa Elmalılı ve Rûhu’l-Beyân uygulamanın içinden açılır.</p>
+  <p class="lead">Tefsirler kapalı gelir; okumak istediğin tefsirin başlığına dokun. İçerik internetten güncel olarak yüklenir; internet yoksa Elmalılı ve Rûhu’l-Beyân uygulamanın içinden açılır.</p>
   <div id="tefsir"></div>
 </section>
 
@@ -141,6 +150,9 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
   <h2>Ezberlediklerim</h2>
   <div class="card" style="display:flex;gap:16px;align-items:center"><span class="big" id="cnt">0</span><span>ayet ezberlendi<br><small class="src" id="cntsub"></small></span></div>
   <ul class="list" id="memList"></ul>
+  <h2>Kaydettiklerim</h2>
+  <p class="lead">Lügat maddelerinde ve Esbâb-ı Nüzûl sayfalarında “Kaydet”e dokunduğun yerler.</p>
+  <ul class="list" id="bmList"></ul>
 </section>
 
 <section id="v-lugat" class="hide">
@@ -161,7 +173,7 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
       <div class="by" id="leP"></div>
       <p id="leX" style="white-space:pre-line"></p>
       <div id="leF" class="src" style="white-space:pre-line"></div>
-      <div class="cpy"><button type="button" id="leCp">Kopyala</button><button type="button" id="leSh">Paylaş</button></div>
+      <div class="cpy"><button type="button" class="bm" id="leBm">Kaydet</button><button type="button" id="leCp">Kopyala</button><button type="button" id="leSh">Paylaş</button></div>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn" id="lePrev" type="button">← Önceki madde</button><button class="btn" id="leNext" type="button">Sonraki madde →</button></div>
   </div>
@@ -181,6 +193,7 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
     <button class="link" type="button" id="ebBack">← Fihriste dön</button>
     <h3 id="ebT" style="margin:8px 0 4px"></h3>
     <div class="by" id="ebP"></div>
+    <button type="button" class="bm" id="ebBm" style="margin-top:8px">Kaydet</button>
     <div class="row" style="margin:8px 0"><button class="btn" id="ebPrev" type="button">← Önceki sayfa</button><button class="btn" id="ebNext" type="button">Sonraki sayfa →</button></div>
     <div class="card" style="padding:6px;background:#fff"><img id="ebImg" alt="Kitap sayfası" style="width:100%;height:auto;display:block"></div>
     <p class="note" id="ebErr"></p>
@@ -202,6 +215,17 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
   </div>
   <div class="acts"><button class="btn pri" id="setBtn" type="button">Buradan başla</button></div>
   <p class="note" id="setMsg"></p>
+  <h2>Görünüm</h2>
+  <div class="card">
+    <label for="thSel">Tema</label>
+    <select id="thSel"><option value="">Telefonun ayarına göre</option><option value="light">Açık</option><option value="dark">Koyu (gece modu)</option></select>
+    <label for="fsA" style="margin-top:12px;display:block">Arapça yazı boyutu</label>
+    <div class="rng"><input type="range" id="fsA" min="80" max="170" step="10" value="100"><b id="fsAv">%100</b></div>
+    <label for="fsT" style="margin-top:12px;display:block">Türkçe yazı boyutu</label>
+    <div class="rng"><input type="range" id="fsT" min="80" max="160" step="10" value="100"><b id="fsTv">%100</b></div>
+    <div class="arabic" style="border:0;margin:8px 0 0;padding:0" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</div>
+    <p class="meal" style="margin:0">Rahmân ve Rahîm olan Allah’ın adıyla</p>
+  </div>
   <h2>Gösterilecek tefsirler</h2>
   <p class="lead">İşareti kaldırdığın tefsir ayet sayfasında görünmez. İstediğin zaman tekrar açabilirsin.</p>
   <div class="card" id="tefOpts"></div>
@@ -245,7 +269,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261212-2';
+const PAGE_V='20261212-3';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -289,14 +313,15 @@ function pushNotif(){
 /* ---- görünümler ---- */
 const VIEWS=['bugun','arastirma','ezberlerim','lugat','esbab','ayarlar'];
 function show(v){for(const n of VIEWS){$('v-'+n).classList.toggle('hide',n!==v);$('n-'+n).classList.toggle('on',n===v)}window.scrollTo(0,0)}
-function route(){const h=(location.hash||'#bugun').slice(1);const v=VIEWS.includes(h)?h:'bugun';show(v);
-  if(v==='ezberlerim')renderMem();if(v==='lugat')initNF();if(v==='esbab')initEB();if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
+function route(){const h=(location.hash||'#bugun').slice(1);const v=VIEWS.includes(h)?h:'bugun';show(v);lsSet('son-sekme',v);
+  if(v==='ezberlerim')renderMem();if(v==='ezberlerim')renderBm();if(v==='lugat')nfReady().then(()=>{const i=lsGet('son-nf',-1);if(NF&&i>=0&&$('lEnt').classList.contains('hide'))nfOpen(i)});if(v==='esbab')ebReady().then(()=>{const c=lsGet('son-eb',null);if(EB&&c&&$('ebPg').classList.contains('hide'))ebShow(c.v,c.i,c.t,c.p0,c.i0)});if(v==='bugun'&&shown&&!shown.today)showAyah(ST.cur.s,ST.cur.a,true)}
 addEventListener('hashchange',route);
+if(!location.hash){const sv=lsGet('son-sekme','bugun');if(sv&&sv!=='bugun'&&VIEWS.includes(sv))history.replaceState(null,'','#'+sv)}
 document.querySelectorAll('nav a').forEach(l=>l.addEventListener('click',()=>setTimeout(route,0)));
 function openAyah(s,a){history.replaceState(null,'','#bugun');show('bugun');showAyah(s,a,false)}
 
 function showAyah(s,a,isToday){
-  shown={s,a,today:isToday};
+  shown={s,a,today:isToday};if(!isToday)lsSet('son-ayet',{s,a});updResume();
   const [ar,meal]=Q.q[s-1][a-1];
   $('ref').textContent=nm(s)+' Sûresi, '+a+'. ayet';
   const memd=ST.mem.find(x=>x.s===s&&x.a===a);
@@ -357,10 +382,11 @@ $('shAll').onclick=()=>doShare(allText());
 function tefOff(){try{return new Set(JSON.parse(localStorage.getItem('tef-off')||'[]'))}catch(e){return new Set()}}
 function renderTefsir(s,a){TEFS={};const off=tefOff();
   const all=[...TR.map(x=>({...x,tr:true})),...AR].filter(c=>!off.has(c.k));
-  $('tefsir').innerHTML=all.map(c=>`<div class="card" id="c-${c.k}"><h3>${c.t}</h3><div class="by">${c.by}</div><span class="tag hide" id="g-${c.k}"></span>`+
+  $('tefsir').innerHTML=all.map(c=>`<div class="card tef kapali" id="c-${c.k}"><h3 role="button" tabindex="0" aria-expanded="false">${c.t}</h3><div class="by">${c.by}</div><span class="tag hide" id="g-${c.k}"></span>`+
     (c.tr?`<p id="t-${c.k}" class="wait">Yükleniyor…</p><button class="link hide" type="button" id="m-${c.k}">Devamını oku</button>`+
       (c.ar?`<br><button class="link" type="button" id="xb-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="x-${c.k}" lang="ar"></div>`:`<div class="src">${c.noAr||''}</div>`)
          :`<button class="link" type="button" id="b-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="t-${c.k}" lang="ar"></div>`)+`</div>`).join('');
+  $('tefsir').querySelectorAll('.card.tef>h3').forEach(h=>{const t=()=>{const k=h.parentNode.classList.toggle('kapali');h.setAttribute('aria-expanded',k?'false':'true')};h.onclick=t;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
   for(const c of all){
     const tEl=$('t-'+c.k);
     if(c.tr&&c.ar){const xb=$('xb-'+c.k),x=$('x-'+c.k);let loaded=false;
@@ -430,7 +456,7 @@ async function initNF(){
   $('lBab').innerHTML=NF.bab.map(b=>`<button type="button" data-b="${b[0]}" title="${esc(b[1])}">${b[0]}</button>`).join('');
   $('lBab').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lq').value='';nfList(NF.toc.filter(t=>t.b===b.dataset.b),'Bâbu’l-'+b.title)});
   let tm=null;$('lq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(nfSearch,200)});
-  $('lBack').onclick=()=>{$('lEnt').classList.add('hide');$('lFx').classList.remove('hide');window.scrollTo(0,nfBack.y||0)};
+  $('lBack').onclick=()=>{lsSet('son-nf',-1);$('lEnt').classList.add('hide');$('lFx').classList.remove('hide');window.scrollTo(0,nfBack.y||0)};
   $('lePrev').onclick=()=>nfOpen(nfCur-1);$('leNext').onclick=()=>nfOpen(nfCur+1);
   const etext=()=>{const e=NF.ent[nfCur];return e.t+' '+e.a+'\n(Nûru’l-Furkân, Cilt '+e.v+', s. '+e.p+')\n\n'+e.x+(e.f.length?'\n\n'+e.f.join('\n'):'')};
   $('leCp').onclick=()=>doCopy(etext());$('leSh').onclick=()=>doShare(etext());
@@ -447,7 +473,7 @@ function nfList(items,title,search){
   $('lList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=NF.toc[+b.dataset.i];nfBack.y=window.scrollY;if(t.e==null){toast('Bu maddenin metni ayrılamadı (Cilt '+t.v+', s. '+t.p+')');return}nfOpen(t.e)});
 }
 function nfBack(){}
-function nfOpen(i){if(!NF||i<0||i>=NF.ent.length)return;nfCur=i;const e=NF.ent[i];
+function nfOpen(i){if(!NF||i<0||i>=NF.ent.length)return;nfCur=i;const e=NF.ent[i];lsSet('son-nf',i);{const bb={k:'nf',i,t:e.t+' '+e.a};const btn=$('leBm');bmBtn(btn,bb);btn.onclick=()=>bmToggle(bb,btn)}
   $('lFx').classList.add('hide');$('lEnt').classList.remove('hide');
   $('leT').textContent=e.t;$('leA').textContent=e.a;$('leP').textContent='Nûru’l-Furkân · Cilt '+e.v+', sayfa '+e.p;
   rich($('leX'),e.x||'');$('leF').textContent=e.f.length?'Dipnotlar:\n'+e.f.join('\n'):'';
@@ -463,7 +489,7 @@ async function initEB(){
   $('ebVol').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-v="${i+1}">Cilt ${i+1}</button>`).join('');
   $('ebVol').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ebq').value='';ebList(EB.filter(t=>t.v===+b.dataset.v),'Cilt '+b.dataset.v)});
   let tm=null;$('ebq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=nfN($('ebq').value.trim());if(!w){ebList(EB.filter(t=>t.v===1),'Cilt 1');return}ebList(EB.filter(t=>t.n.includes(w)),null)},200)});
-  $('ebBack').onclick=()=>{$('ebPg').classList.add('hide');$('ebFx').classList.remove('hide');window.scrollTo(0,ebY)};
+  $('ebBack').onclick=()=>{lsSet('son-eb',null);$('ebPg').classList.add('hide');$('ebFx').classList.remove('hide');window.scrollTo(0,ebY)};
   const mv=d=>{if(!ebCur)return;ebShow(ebCur.v,ebCur.i+d,ebCur.t,ebCur.p0,ebCur.i0)};
   $('ebPrev').onclick=$('ebPrev2').onclick=()=>mv(-1);$('ebNext').onclick=$('ebNext2').onclick=()=>mv(1);
   $('ebImg').onerror=()=>{$('ebErr').textContent='Sayfa resmi yüklenemedi (internet bağlantısını kontrol et).'};
@@ -476,7 +502,7 @@ function ebList(items,title){
   $('ebList').innerHTML=sh.map(t=>`<li><button type="button" data-i="${EB.indexOf(t)}"><b>${esc(t.t)}</b><small>Cilt ${t.v}, s. ${t.p}</small></button></li>`).join('')+(items.length>500?'<li class="empty">İlk 500 gösteriliyor; aramayı daralt.</li>':'');
   $('ebList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=EB[+b.dataset.i];ebY=window.scrollY;ebShow(t.v,t.i,t.t,t.p,t.i)});
 }
-function ebShow(v,i,t,p0,i0){if(i<0)return;ebCur={v,i,t,p0,i0};
+function ebShow(v,i,t,p0,i0){if(i<0)return;ebCur={v,i,t,p0,i0};lsSet('son-eb',ebCur);{const bb={k:'eb',v,i,t,p0,i0};const btn=$('ebBm');bmBtn(btn,bb);btn.onclick=()=>bmToggle(bb,btn)}
   $('ebFx').classList.add('hide');$('ebPg').classList.remove('hide');
   $('ebT').textContent=t;const bp=p0+(i-i0);$('ebP').textContent='Esbâb-ı Nüzûl · Cilt '+v+', sayfa '+(bp>0?bp:'—');
   $('ebErr').textContent='';$('ebImg').removeAttribute('src');window.scrollTo(0,0);
@@ -486,6 +512,39 @@ async function ebSrc(v,i){if(EB_BASE)return EB_BASE+'data/esbab/'+v+'/'+i+'.png'
   if(!EBI)EBI=await getData('eb/index.json');const e=(EBI[v]||[])[i];if(!e)throw 0;const key=v+'-'+e[0];
   if(!SPR[key])SPR[key]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>{delete SPR[key];no()};im.src='eb/'+key+'.png'});
   const im=await SPR[key];const c=document.createElement('canvas');c.width=e[2];c.height=e[3];c.getContext('2d').drawImage(im,0,-e[1]);return c.toDataURL('image/png')}
+
+/* ---- kolaylıklar ---- */
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function applyLook(){const L=lsGet('gorunum',{th:'',a:100,t:100});const r=document.documentElement;
+  if(L.th)r.dataset.theme=L.th;else delete r.dataset.theme;r.style.setProperty('--fa',L.a/100);r.style.setProperty('--ft',L.t/100);
+  $('thSel').value=L.th||'';$('fsA').value=L.a;$('fsT').value=L.t;$('fsAv').textContent='%'+L.a;$('fsTv').textContent='%'+L.t}
+function setLook(k,v){const L=lsGet('gorunum',{th:'',a:100,t:100});L[k]=v;lsSet('gorunum',L);applyLook()}
+$('thSel').onchange=()=>setLook('th',$('thSel').value);$('fsA').oninput=()=>setLook('a',+$('fsA').value);$('fsT').oninput=()=>setLook('t',+$('fsT').value);
+applyLook();
+$('prevA2').onclick=()=>goAyah(prevAyah(shown.s,shown.a));$('nextA2').onclick=()=>goAyah(nextAyah(shown.s,shown.a));
+{let x0=null,y0=0;const fr=document.querySelector('#v-bugun .frame');
+  fr.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  fr.addEventListener('touchend',e=>{if(x0==null||!shown)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>70&&Math.abs(dy)<50)goAyah(dx<0?nextAyah(shown.s,shown.a):prevAyah(shown.s,shown.a))},{passive:true})}
+function updResume(){const b=$('resumeA');const l=lsGet('son-ayet',null);
+  if(!l||!shown||!shown.today||(l.s===shown.s&&l.a===shown.a)){b.classList.add('hide');return}
+  b.textContent='Son baktığın ayet: '+nm(l.s)+' '+l.a+' — devam et →';b.classList.remove('hide');b.onclick=()=>openAyah(l.s,l.a)}
+let nfP=null,ebP=null;
+function nfReady(){if(!nfP)nfP=initNF().then(()=>{if(!NF)nfP=null});return nfP}
+function ebReady(){if(!ebP)ebP=initEB().then(()=>{if(!EB)ebP=null});return ebP}
+/* yer imleri */
+function bms(){return lsGet('yerimi',[])}
+function bmKey(b){return b.k==='nf'?'nf'+b.i:'eb'+b.v+'-'+b.i}
+function bmHas(b){return bms().some(x=>bmKey(x)===bmKey(b))}
+function bmToggle(b,btn){let l=bms();if(bmHas(b))l=l.filter(x=>bmKey(x)!==bmKey(b));else l.unshift(b);lsSet('yerimi',l);bmBtn(btn,b);toast(bmHas(b)?'Kaydedildi':'Kayıt kaldırıldı')}
+function bmBtn(btn,b){const on=bmHas(b);btn.classList.toggle('on',on);btn.textContent=on?'Kaydedildi ✓':'Kaydet'}
+function renderBm(){const l=bms();
+  if(!l.length){$('bmList').innerHTML='<li class="empty">Henüz kaydedilen yer yok.</li>';return}
+  $('bmList').innerHTML=l.map((b,i)=>`<li><button type="button" data-i="${i}"><b>${esc(b.t)}</b><small>${b.k==='nf'?'Lügat [Nûru’l-Furkân]':'Esbâb-ı Nüzûl · Cilt '+b.v+', s. '+(b.p0+(b.i-b.i0))}</small></button></li>`).join('');
+  $('bmList').querySelectorAll('button').forEach(x=>x.onclick=()=>{const b=l[+x.dataset.i];
+    if(b.k==='nf'){location.hash='#lugat';nfReady().then(()=>nfOpen(b.i))}
+    else{location.hash='#esbab';ebReady().then(()=>ebShow(b.v,b.i,b.t,b.p0,b.i0))}})}
 
 /* ---- ayarlar ---- */
 function initSettings(){
