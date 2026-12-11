@@ -83,7 +83,7 @@ nav a{font-size:14px;padding:12px 2px}
 .hit b{color:var(--em);font-family:Literata,serif}
 mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 .lbab{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;direction:rtl}.lbab button{font:inherit;font-size:1.25em;min-width:40px;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit}.lfx li button .ar{font-size:1.2em;margin-inline-start:6px}.lfx li button small{display:block}
-nav a{line-height:1.25}nav a#n-lugat{flex:1.5}nav a#n-esbab{flex:1.2}
+nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:1.25;padding:10px 8px!important}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}.chk:last-child{border-bottom:0}.chk input{width:22px;height:22px;margin-top:3px;flex:none}.chk small{display:block;opacity:.75}
 </style>
 </head>
@@ -245,7 +245,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261212-1';
+const PAGE_V='20261212-2';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
