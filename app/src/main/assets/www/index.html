@@ -229,6 +229,21 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
   <h2>Gösterilecek tefsirler</h2>
   <p class="lead">İşareti kaldırdığın tefsir ayet sayfasında görünmez. İstediğin zaman tekrar açabilirsin.</p>
   <div class="card" id="tefOpts"></div>
+  <h2>Hesap (telefon ve tablet arasında eşitleme)</h2>
+  <div class="card" id="syBox">
+    <p class="lead" id="syOff">Bu özellik henüz kurulmadı.</p>
+    <div id="syOut" class="hide">
+      <p class="lead">Aynı kullanıcı adı ve şifreyle girdiğin her cihazda ezberlerin, yer imlerin ve kaldığın yer aynı gelir. Üyelik onayı yoktur; e-posta yazman da gerekmez.</p>
+      <label for="syU">Kullanıcı adı veya e-posta</label><input type="text" id="syU" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="syP" style="margin-top:10px;display:block">Şifre (en az 6 karakter)</label><input type="password" id="syP" autocomplete="current-password">
+      <div class="acts"><button class="btn pri" id="syLogin" type="button">Giriş yap</button><button class="btn" id="syNew" type="button">Yeni hesap oluştur</button></div>
+    </div>
+    <div id="syIn" class="hide">
+      <p class="lead">Giriş yapıldı: <b id="syWho"></b></p>
+      <div class="acts"><button class="btn pri" id="syNow" type="button">Şimdi eşitle</button><button class="btn" id="syExit" type="button">Çıkış yap</button></div>
+    </div>
+    <p class="note" id="syMsg"></p>
+  </div>
   <h2>Güncelleme</h2>
   <p class="lead">Yeni eklenenler uygulama açılınca kendiliğinden gelir. Gelmediyse buradan güncelle.</p>
   <div class="acts"><button class="btn pri" id="upBtn" type="button">Şimdi güncelle</button><button class="btn" id="apkBtn" type="button">Yeni APK’yı indir</button></div>
@@ -245,7 +260,7 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
     <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
     <p><b>Lügat [Nûru’l-Furkân]:</b> en-Nûru’l-Furkân fî Şerhi Lugati’l-Kur’ân, Hasîrîzâde Elîf Efendi; Türkiye Yazma Eserler Kurumu baskısı (2 cilt). Fihrist ve maddeler kitaptan alındı.</p>
     <p><b>Hülâsatü’l-Beyân fî Tefsîri’l-Kur’ân:</b> Konyalı Mehmed Vehbi Efendi (16 cilt, Mümin Çevik baskısı). Gönderilen PDF’te bazı sayfalar bozuk olduğu için Yûsuf sûresinin sonundan Hicr’in başına ve Secde’den Zâriyât’a kadar olan kısımlar yoktur; yaklaşık 4790 ayette var.</p>
-    <p><b>Esbâb-ı Nüzûl:</b> 11 cilt; fihrist kitaptan alındı, sayfalar kitabın taranmış sayfalarıdır.</p>
+    <p><b>Esbâb-ı Nüzûl:</b> 16 cilt (14 ana cilt ve 15–16. ciltler olan iki Tetimme cildi); fihrist kitaptan alınmıştır, sayfalar kitabın taranmış sayfalarıdır. 12–16. ciltlerin fihrist başlıkları taramadan okunduğu için bazı başlıklarda yazım hatası olabilir; sayfa görselleri aynen kitaptır.</p>
     <p><b>Muhtasar Tefsir:</b> el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi.</p>
     <p><b>Arapça tefsirler:</b> Âlûsî, Rûhu’l-Meânî; Bursevî, Rûhu’l-Beyân; Nesefî, Medârik; Ebüssuûd, İrşâdü’l-Akl; Râzî, Mefâtîhu’l-Gayb.</p>
   </div>
@@ -269,7 +284,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261212-3';
+const PAGE_V='20261216-1';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -486,7 +501,7 @@ async function initEB(){
   if(EB||ebBusy)return;ebBusy=true;
   try{EB=await getData('data/esbab-toc.json')}catch(e){$('ebInfo').textContent='İnternet bağlantısı yok; fihrist yüklenemedi.';ebBusy=false;return}
   EB.forEach(t=>t.n=nfN(t.t));
-  $('ebVol').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-v="${i+1}">Cilt ${i+1}</button>`).join('');
+  $('ebVol').innerHTML=Array.from({length:16},(_,i)=>`<button type="button" data-v="${i+1}">Cilt ${i+1}${i>13?' · Tetimme '+(i-13):''}</button>`).join('');
   $('ebVol').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ebq').value='';ebList(EB.filter(t=>t.v===+b.dataset.v),'Cilt '+b.dataset.v)});
   let tm=null;$('ebq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=nfN($('ebq').value.trim());if(!w){ebList(EB.filter(t=>t.v===1),'Cilt 1');return}ebList(EB.filter(t=>t.n.includes(w)),null)},200)});
   $('ebBack').onclick=()=>{lsSet('son-eb',null);$('ebPg').classList.add('hide');$('ebFx').classList.remove('hide');window.scrollTo(0,ebY)};
@@ -580,6 +595,67 @@ initTefOpts();
   if(AND&&AND.setReminder&&!localStorage.getItem('rem-set')){try{const [h,m]=ST.time.split(':').map(Number);AND.setReminder(h,m);localStorage.setItem('rem-set','1')}catch(e){}}
   initSettings();route();showAyah(ST.cur.s,ST.cur.a,true);if(location.hash&&location.hash!=='#bugun')route();
 })();
+/* ---- hesap / cihazlar arası eşitleme ---- */
+(()=>{
+const box=$('syBox');if(!box)return;
+if(window.claude){box.innerHTML='<p class="lead">Bu bağlantı sürümünde kayıtların claude.ai hesabına bağlı olarak otomatik eşitlenir; ayrıca giriş gerekmez.</p>';return}
+const KEYS=['gunun-ayeti','son-ayet','son-nf','son-eb','yerimi'];
+const LS=window.localStorage,SI=Storage.prototype.setItem;
+let CFG=null,TOK=null,busy=false,tm=null,applying=false;
+const rd=k=>{try{return JSON.parse(LS.getItem(k))}catch(e){return null}};
+const wr=(k,v)=>{try{SI.call(LS,k,JSON.stringify(v))}catch(e){}};
+const T=()=>rd('sync-t')||{};
+Storage.prototype.setItem=function(k,v){SI.call(this,k,v);if(this===LS&&!applying&&KEYS.indexOf(k)>=0){const t=T();t[k]=Date.now();wr('sync-t',t);sched()}};
+function sched(){if(!CFG||!rd('sync-auth'))return;clearTimeout(tm);tm=setTimeout(()=>sync(false),4000)}
+const msg=(t,bad)=>{const e=$('syMsg');e.textContent=t;e.style.color=bad?'var(--bad,#b3261e)':''};
+const mail=u=>{u=u.trim();return u.indexOf('@')>=0?u:u.toLowerCase()+'@gununayeti.app'};
+const ERR={EMAIL_EXISTS:'Bu kullanıcı adı zaten alınmış; giriş yapmayı dene ya da başka ad seç.',INVALID_LOGIN_CREDENTIALS:'Kullanıcı adı veya şifre yanlış.',EMAIL_NOT_FOUND:'Kullanıcı adı veya şifre yanlış.',INVALID_PASSWORD:'Kullanıcı adı veya şifre yanlış.',INVALID_EMAIL:'Kullanıcı adı ya da e-posta geçersiz.',WEAK_PASSWORD:'Şifre en az 6 karakter olmalı.',OPERATION_NOT_ALLOWED:'Hesap girişi henüz açılmamış (Firebase’de E-posta/Şifre girişi etkinleştirilmeli).',TOO_MANY_ATTEMPTS_TRY_LATER:'Çok fazla deneme; biraz sonra tekrar dene.',USER_DISABLED:'Bu hesap devre dışı.'};
+const human=e=>{const m=String(e&&e.message||e);if(/Failed to fetch|NetworkError|Load failed/i.test(m)||e instanceof TypeError)return'İnternet bağlantısı yok.';const k=m.split(' ')[0].replace(/[^A-Z_]/g,'');if(ERR[k])return ERR[k];if(/PERMISSION_DENIED|Missing or insufficient/i.test(m))return'Veritabanı izni yok (Firestore kuralları ayarlanmalı).';return'Hata: '+m.slice(0,120)};
+async function post(url,body,form){const r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||'HTTP '+r.status);return j}
+const AUTH='https://identitytoolkit.googleapis.com/v1/accounts:';
+function setTok(id,sec){TOK={id,exp:Date.now()+(+sec||3600)*1000-60000}}
+async function signIn(u,p,create){const j=await post(AUTH+(create?'signUp':'signInWithPassword')+'?key='+CFG.apiKey,{email:mail(u),password:p,returnSecureToken:true});setTok(j.idToken,j.expiresIn);wr('sync-auth',{u:u.trim(),uid:j.localId,rt:j.refreshToken})}
+async function token(){if(TOK&&TOK.exp>Date.now())return TOK.id;const a=rd('sync-auth');if(!a)throw new Error('NOAUTH');
+  const j=await post('https://securetoken.googleapis.com/v1/token?key='+CFG.apiKey,'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt),true);
+  setTok(j.id_token,j.expires_in);if(j.refresh_token&&j.refresh_token!==a.rt){a.rt=j.refresh_token;wr('sync-auth',a)}return TOK.id}
+const DOC=()=>'https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/users/'+rd('sync-auth').uid;
+async function getRemote(){const r=await fetch(DOC(),{headers:{Authorization:'Bearer '+await token()}});if(r.status===404)return{};const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);const s=j.fields&&j.fields.d&&j.fields.d.stringValue;return s?JSON.parse(s):{}}
+async function putRemote(o){const r=await fetch(DOC()+'?updateMask.fieldPaths=d',{method:'PATCH',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({fields:{d:{stringValue:JSON.stringify(o)}}})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||'HTTP '+r.status)}}
+async function sync(manual){
+  if(busy||!CFG||!rd('sync-auth'))return;busy=true;
+  try{
+    const rem=await getRemote(),t=T(),out=Object.assign({},rem);let changed=false,push=false;
+    for(const k of KEYS){
+      const lv=LS.getItem(k),lt=t[k]||0,r=rem[k];
+      if(r&&r.t>lt){applying=true;try{SI.call(LS,k,r.v)}finally{applying=false}t[k]=r.t;if(lv!==r.v)changed=true}
+      else if(lv!=null&&(!r||lt>r.t)){const tt=lt||Date.now();t[k]=tt;out[k]={v:lv,t:tt};push=true}
+    }
+    wr('sync-t',t);
+    if(push)await putRemote(out);
+    if(manual)msg(changed?'Eşitlendi; diğer cihazdaki kayıtlar getirildi.':'Eşitlendi.');
+    if(changed){const l=+sessionStorage.getItem('sync-rl')||0;if(Date.now()-l>15000){sessionStorage.setItem('sync-rl',String(Date.now()));location.reload()}}
+  }catch(e){if(manual)msg(human(e),true)}
+  finally{busy=false}
+}
+function ui(){const a=rd('sync-auth');$('syOut').classList.toggle('hide',!!a||!CFG);$('syIn').classList.toggle('hide',!a);$('syOff').classList.toggle('hide',!!CFG);if(a)$('syWho').textContent=a.u||''}
+async function go(create){
+  const u=$('syU').value.trim(),p=$('syP').value;
+  if(u.indexOf('@')<0&&!/^[a-z0-9._-]{3,30}$/i.test(u)){msg('Kullanıcı adı 3-30 karakter olmalı; sadece a-z harfleri, rakam, nokta, tire ve alt çizgi kullan (Türkçe harf olmasın). İstersen e-posta yaz.',true);return}
+  if(p.length<6){msg('Şifre en az 6 karakter olmalı.',true);return}
+  msg('Bağlanıyor…');
+  try{await signIn(u,p,create);$('syP').value='';ui();msg(create?'Hesap oluşturuldu. Kayıtlar eşitleniyor…':'Giriş yapıldı. Kayıtlar eşitleniyor…');await sync(true)}catch(e){msg(human(e),true)}
+}
+$('syLogin').onclick=()=>go(false);$('syNew').onclick=()=>go(true);
+$('syNow').onclick=()=>{msg('Eşitleniyor…');sync(true)};
+$('syExit').onclick=()=>{try{LS.removeItem('sync-auth');LS.removeItem('sync-t')}catch(e){}TOK=null;ui();msg('Çıkış yapıldı. Bu cihazdaki kayıtlar durur; tekrar girince eşitlenir.')};
+(async()=>{
+  const urls=[(typeof REMOTE!=='undefined'?REMOTE:'')+'data/sync.json?t='+Date.now(),'data/sync.json'];
+  for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(j&&j.apiKey&&j.projectId){CFG=j;break}}catch(e){}}
+  ui();
+  if(CFG&&rd('sync-auth')){setTimeout(()=>sync(false),2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)})}
+})();
+})();
+
 }
 </script>
 </body>
