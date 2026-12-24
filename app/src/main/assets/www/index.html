@@ -56,6 +56,7 @@ h2{font:700 21px/1.25 Literata,serif;margin:34px 0 4px}
 .card .by{font-size:13px;color:var(--gold);font-weight:600;margin:2px 0 10px}
 .card p{margin:0 0 8px;white-space:pre-line}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--em);margin-bottom:8px}
+.os-p{margin-top:8px;padding-top:10px;border-top:1px dashed var(--line);overflow:auto;max-height:85vh}.os-p img{display:block;width:100%;height:auto;background:#fff;margin:8px 0;border-radius:4px}.os-p.zoom img{width:240%;max-width:none}
 .ar-t{direction:rtl;text-align:right;font:19px/2 Amiri,serif;white-space:pre-line;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line);max-height:60vh;overflow:auto}
 .wait{color:var(--mute);font-style:italic}
 .fq{border-left:3px solid var(--gold);padding:4px 0 4px 12px;margin:10px 0}
@@ -255,6 +256,7 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
     <p><b>Hak Dini Kur’an Dili:</b> Elmalılı Hamdi Yazır, orijinal metin (Eser Neşriyat 1979 baskısının PDF’inden ayetlere ayrıldı; ayetlerin yaklaşık %81’i eşleşti). Eşleşmeyen ayetlerde sadeleştirilmiş baskı gösterilir.</p>
     <p><b>Rûhu’l-Beyân (Türkçe):</b> İsmail Hakkı Bursevî, Kur’an Meali ve Tefsiri, Erkam Yayınları 2010 (23 cilt). Kitaptaki ayet numaralarına göre ayrıldı; 6235 ayette var. Kitap ayetleri bölüm bölüm açıkladığı için bazı ayetler birlikte gösterilir.</p>
     <p><b>Meâl-i Âlî ve Tefsiri:</b> Ömer Nasuhi Bilmen (8 cilt). Meal 6234, izah 6217 ayette var.</p>
+    <p><b>Tıbyân Tefsiri (orijinal) ve Tefsîr-i Mevâkib:</b> Osmanlıca basımların taranmış sayfaları; sayfa görselleri aynen kitaptır. Latin harfli metni yapay zekâ sayfadan okuyarak aktardı, sadeleştirme yapılmadı ve henüz kontrol edilmedi. Şimdilik hazır olan sûreler: Tıbyân 106–114; Mevâkib 1 ve 102–114.</p>
     <p><b>Tıbyân Tefsiri:</b> Ahmed Davudoğlu’nun hazırladığı baskı (4 cilt). Yaklaşık 5830 ayette var; PDF’te eksik olan sayfaların ayetleri boştur.</p>
     <p><b>Gurâbzâde Tefsiri:</b> Zübedü Âsâri’l-Mevâhib ve’l-Envâr, Gurâbzâde Ahmed Efendi; hazırlayan Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu. Dipnotlar ve yazma varak numaraları alınmadı.</p>
     <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
@@ -284,7 +286,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261216-1';
+const PAGE_V='20261225-1';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
@@ -356,6 +358,8 @@ const TR=[
    fmt:(d,a)=>{const e=d[a];if(!e)return null;const lab=g=>g&&g.length>1?' ('+g[0]+'–'+g[g.length-1]+'. ayetler birlikte)':'';
      const t=(e.m?'Meâl-i Âlî'+lab(e.mg)+': '+e.m:'')+(e.i?(e.m?'\n\n':'')+'İzah'+lab(e.ig)+': '+e.i:'');return t?{t}:null}},
  {k:'tib',t:'Tıbyân Tefsiri',by:'Ahmed Davudoğlu’nun hazırladığı baskı',get:(s)=>local(`data/tibyan/${s}.json`),own:true,opt:true,noAr:''},
+ {k:'tbo',t:'Tıbyân Tefsiri (orijinal)',by:'Osmanlıca basım (Şirket-i Sahâfiyye-i Osmâniyye, Matbaa-i Âmire, 1306), 4 cilt',os:'tbo'},
+ {k:'mvk',t:'Tefsîr-i Mevâkib',by:'Osmanlıca basım',os:'mvk'},
  {k:'hb',t:'Hülâsatü’l-Beyân fî Tefsîri’l-Kur’ân',by:'Konyalı Mehmed Vehbi Efendi',get:(s)=>local(`data/hulasa/${s}.json`),own:true,opt:true,noAr:''},
  {k:'gur',t:'Zübedü Âsâri’l-Mevâhib ve’l-Envâr (Gurâbzâde Tefsiri)',by:'Gurâbzâde Ahmed Efendi · Hazırlayan: Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu',get:(s)=>local(`data/gur/${s}.json`),own:true,opt:true,noAr:''},
  {k:'muh',t:'Muhtasar Tefsir',by:'el-Muhtasar fi’t-Tefsîr (Türkçe), Tefsir Araştırmaları Merkezi',slug:'turkish-mokhtasar',ar:{slug:'ar-tafsir-al-mukhtasar'}}];
@@ -365,6 +369,8 @@ const AR=[
  {k:'ebu',t:'İrşâdü’l-Akli’s-Selîm',by:'Ebüssuûd Efendi (Hanefî)',slug:'tafsir-abi-al-su-ood'},
  {k:'raz',t:'Tefsîr-i Kebîr',by:'Fahreddin er-Râzî',slug:'tafsir-al-razi'}];
 async function fetchTef(src,s,a){
+  if(src.os){const L=await local('data/osmlat.json');const d=(L[src.os]||{})[s]||{};let e=d[a];if(e&&e.f)e=d[e.f];
+    if(!e||!e.t)return null;return{t:e.t,note:(e.g&&e.g[0]!==e.g[1]?e.g[0]+'–'+e.g[1]+'. ayetler birlikte · ':'')+'Latin harflerine yapay zekâ aktardı, henüz kontrol edilmedi · [?] okunuşu kesin olmayan yer'}}
   if(src.k==='elm'){ // orijinal metin yoksa sadeleştirilmiş baskıdan
     let r=null;try{const d=await src.get(s);let e=d[a],from=null;if(e&&e.f){from=e.f;e=d[e.f]}if(e&&e.t)r={t:e.t,from}}catch(e){}
     if(r)return r;
@@ -378,6 +384,21 @@ async function fetchTef(src,s,a){
   return null;
 }
 let TEFS={};
+/* ---- Osmanlıca sayfalar (Tıbyân orijinal, Mevâkib) ---- */
+async function osShow(box,k,L){
+  for(const p of L){const im=document.createElement('img');im.alt='Osmanlıca sayfa '+(p%1000);im.loading='lazy';
+    im.onclick=()=>box.classList.toggle('zoom');im.onerror=()=>{const m=document.createElement('p');m.className='src';m.textContent='Sayfa resmi yüklenemedi (internet bağlantısını kontrol et).';im.replaceWith(m)};
+    im.src=REMOTE+'data/osm/'+k+'/'+p+'.webp';box.appendChild(im)}
+}
+function osBind(c,s,a){const b=$('ob-'+c.k),x=$('o-'+c.k);let done=false;
+  b.onclick=async()=>{const h=x.classList.toggle('hide');b.textContent=h?'Osmanlıcasını göster':'Osmanlıcasını gizle';if(h||done)return;done=true;
+    x.textContent='Yükleniyor…';
+    try{const I=await local('data/osm.json');const r=((I[c.os]||[])[s-1]||[])[a-1];x.textContent='';
+      if(!r){x.textContent='Bu ayetin sayfası bulunamadı.';return}
+      const L=[];for(let p=r[0];p<=r[1];p++)L.push(p);
+      const n=document.createElement('div');n.className='src';n.textContent=(c.os==='tbo'?'Cilt '+Math.floor(r[0]/1000)+', ':'')+'sayfa '+(r[0]%1000)+(r[1]>r[0]?'–'+(r[1]%1000):'')+' · büyütmek için sayfaya dokun';x.appendChild(n);
+      await osShow(x,c.os,L)}
+    catch(e){done=false;x.textContent='İnternet bağlantısı yok; sayfa yüklenemedi.'}}}
 function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),1800)}
 function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Kopyalandı':'Kopyalanamadı')}
 function doCopy(t){if(window.Android&&Android.copy){try{Android.copy(t);toast('Kopyalandı');return}catch(e){}}
@@ -399,7 +420,7 @@ function renderTefsir(s,a){TEFS={};const off=tefOff();
   const all=[...TR.map(x=>({...x,tr:true})),...AR].filter(c=>!off.has(c.k));
   $('tefsir').innerHTML=all.map(c=>`<div class="card tef kapali" id="c-${c.k}"><h3 role="button" tabindex="0" aria-expanded="false">${c.t}</h3><div class="by">${c.by}</div><span class="tag hide" id="g-${c.k}"></span>`+
     (c.tr?`<p id="t-${c.k}" class="wait">Yükleniyor…</p><button class="link hide" type="button" id="m-${c.k}">Devamını oku</button>`+
-      (c.ar?`<br><button class="link" type="button" id="xb-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="x-${c.k}" lang="ar"></div>`:`<div class="src">${c.noAr||''}</div>`)
+      (c.os?`<br><button class="link" type="button" id="ob-${c.k}">Osmanlıcasını göster</button><div class="os-p hide" id="o-${c.k}"></div>`:c.ar?`<br><button class="link" type="button" id="xb-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="x-${c.k}" lang="ar"></div>`:`<div class="src">${c.noAr||''}</div>`)
          :`<button class="link" type="button" id="b-${c.k}">Arapça metni göster</button><div class="ar-t hide" id="t-${c.k}" lang="ar"></div>`)+`</div>`).join('');
   $('tefsir').querySelectorAll('.card.tef>h3').forEach(h=>{const t=()=>{const k=h.parentNode.classList.toggle('kapali');h.setAttribute('aria-expanded',k?'false':'true')};h.onclick=t;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
   for(const c of all){
@@ -407,9 +428,10 @@ function renderTefsir(s,a){TEFS={};const off=tefOff();
     if(c.tr&&c.ar){const xb=$('xb-'+c.k),x=$('x-'+c.k);let loaded=false;
       xb.onclick=()=>{const h=x.classList.toggle('hide');xb.textContent=h?'Arapça metni göster':'Arapça metni gizle';
         if(!h&&!loaded){loaded=true;x.textContent='Yükleniyor…';fetchTef(c.ar,s,a).then(r=>{x.textContent=r?r.t:'Bu ayet için Arapça metin bulunamadı.'}).catch(()=>{x.textContent='İnternet bağlantısı yok; metin yüklenemedi.';loaded=false})}}}
+    if(c.os)osBind(c,s,a);
     const p=fetchTef(c,s,a).then(r=>{
       if(!shown||shown.s!==s||shown.a!==a)return;
-      if(!r){if(c.tr){tEl.classList.remove('wait');tEl.textContent=c.k==='elm'?'Bu ayet için Elmalılı tefsiri eşleştirilemedi.':c.k==='rbtr'?'Bu ayet için Türkçe Rûhu’l-Beyân bölümü eşleştirilemedi; Arapça aslı aşağıda.':'Bu ayet için metin bulunamadı.'}else{tEl.textContent='Bu ayet için metin bulunamadı.'}return r}
+      if(!r){if(c.tr){tEl.classList.remove('wait');tEl.textContent=c.os?'Bu ayetin Latin harfli metni henüz hazırlanmadı. Osmanlıca aslını aşağıdan açabilirsin.':c.k==='elm'?'Bu ayet için Elmalılı tefsiri eşleştirilemedi.':c.k==='rbtr'?'Bu ayet için Türkçe Rûhu’l-Beyân bölümü eşleştirilemedi; Arapça aslı aşağıda.':'Bu ayet için metin bulunamadı.'}else{tEl.textContent='Bu ayet için metin bulunamadı.'}return r}
       if(r.from||r.note){const g=$('g-'+c.k);g.textContent=[r.note,r.from?r.from+'. ayetle birlikte tefsir edilmiş':''].filter(Boolean).join(' · ');g.classList.remove('hide')}
       TEFS[c.k]=r.t;{const cd=$('c-'+c.k);if(cd&&!cd.querySelector('.cbtn')){const b1=document.createElement('button');b1.type='button';b1.className='cbtn';b1.textContent='Kopyala';b1.onclick=()=>doCopy(c.t+' ('+c.by+') — '+ayahHead()+'\n\n'+r.t);const b2=document.createElement('button');b2.type='button';b2.className='cbtn';b2.textContent='Paylaş';b2.onclick=()=>doShare(c.t+' ('+c.by+') — '+ayahHead()+'\n\n'+r.t);cd.appendChild(b1);cd.appendChild(b2)}}
       if(c.tr){tEl.classList.remove('wait');const full=r.t,long=full.length>1400;rich(tEl,long?full.slice(0,1400)+' …':full);
