@@ -286,7 +286,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261225-4';
+const PAGE_V='20261225-5';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
