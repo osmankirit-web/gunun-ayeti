@@ -256,7 +256,7 @@ nav{flex-wrap:wrap;gap:0 2px}nav a{flex:1 1 auto;white-space:nowrap;line-height:
     <p><b>Hak Dini Kur’an Dili:</b> Elmalılı Hamdi Yazır, orijinal metin (Eser Neşriyat 1979 baskısının PDF’inden ayetlere ayrıldı; ayetlerin yaklaşık %81’i eşleşti). Eşleşmeyen ayetlerde sadeleştirilmiş baskı gösterilir.</p>
     <p><b>Rûhu’l-Beyân (Türkçe):</b> İsmail Hakkı Bursevî, Kur’an Meali ve Tefsiri, Erkam Yayınları 2010 (23 cilt). Kitaptaki ayet numaralarına göre ayrıldı; 6235 ayette var. Kitap ayetleri bölüm bölüm açıkladığı için bazı ayetler birlikte gösterilir.</p>
     <p><b>Meâl-i Âlî ve Tefsiri:</b> Ömer Nasuhi Bilmen (8 cilt). Meal 6234, izah 6217 ayette var.</p>
-    <p><b>Tıbyân Tefsiri (orijinal) ve Tefsîr-i Mevâkib:</b> Osmanlıca basımların taranmış sayfaları; sayfa görselleri aynen kitaptır. Latin harfli metni yapay zekâ sayfadan okuyarak aktardı, sadeleştirme yapılmadı ve henüz kontrol edilmedi. Şimdilik hazır olan sûreler: Tıbyân 106–114; Mevâkib 1 ve 28–114.</p>
+    <p><b>Tıbyân Tefsiri (orijinal) ve Tefsîr-i Mevâkib:</b> Osmanlıca basımların taranmış sayfaları; sayfa görselleri aynen kitaptır. Latin harfli metni yapay zekâ sayfadan okuyarak aktardı, sadeleştirme yapılmadı ve henüz kontrol edilmedi. Şimdilik hazır olan sûreler: Tıbyân 106–114; Mevâkib 1 ve 26–114.</p>
     <p><b>Tıbyân Tefsiri:</b> Ahmed Davudoğlu’nun hazırladığı baskı (4 cilt). Yaklaşık 5830 ayette var; PDF’te eksik olan sayfaların ayetleri boştur.</p>
     <p><b>Gurâbzâde Tefsiri:</b> Zübedü Âsâri’l-Mevâhib ve’l-Envâr, Gurâbzâde Ahmed Efendi; hazırlayan Mehmet Akif Alpaydın, Türkiye Yazma Eserler Kurumu. Dipnotlar ve yazma varak numaraları alınmadı.</p>
     <p>Eserler, yayın hakkı sahiplerinin izniyle kullanılmaktadır.</p>
@@ -286,7 +286,7 @@ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day
 /* ---- veri ---- */
 const REMOTE='https://raw.githubusercontent.com/osmankirit-web/gunun-ayeti/main/app/src/main/assets/www/';
 const VER=String(Math.floor(Date.now()/600000)); // önbelleği 10 dakikada bir yenile
-const PAGE_V='20261225-13';
+const PAGE_V='20261225-14';
 async function selfUpdate(){
   if(!window.Android||selfUpdate.busy)return;selfUpdate.busy=1;
   try{const r=await fetch(REMOTE+'index.html?t='+Date.now(),{cache:'no-store'});
